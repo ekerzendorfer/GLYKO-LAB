@@ -384,9 +384,29 @@
     /* Modul-Tabbar */
     .module-nav {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 10px;
       margin-bottom: 20px;
+    }
+
+    .tab-badge-3d {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #99f6e4;
+      vertical-align: middle;
+    }
+
+    .tab-btn.active .tab-badge-3d {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.45);
     }
 
     .tab-btn {
@@ -1315,6 +1335,397 @@
     }
 
     /* ==========================================================================
+       MODUL 5: 3D-STRUKTURLABOR (3Dmol.js & RCSB PDB)
+       ========================================================================== */
+    .pdb-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pdb-card-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.16s ease;
+    }
+
+    .pdb-card-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .pdb-card-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+
+    .pdb-code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pdb-code-pill {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--accent);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .pdb-res-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-light);
+    }
+
+    .pdb-card-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .pdb-card-sub {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .pdb-size-warn {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      padding: 1px 6px;
+      border-radius: 5px;
+      align-self: flex-start;
+    }
+
+    .lab3d-layout {
+      display: grid;
+      grid-template-columns: minmax(340px, 1.65fr) minmax(280px, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .viewer3d-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-seg {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .mini-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .mini-seg-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tool-chip {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .tool-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tool-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .viewer3d-stage {
+      position: relative;
+      width: 100%;
+      height: 560px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: height 0.25s ease, background-color 0.25s ease;
+    }
+
+    .viewer3d-stage.bg-dark {
+      background: #0f172a;
+    }
+
+    .viewer3d-canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .viewer3d-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(248, 250, 252, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 10;
+      gap: 12px;
+    }
+
+    .viewer3d-stage.bg-dark .viewer3d-overlay {
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+    }
+
+    .viewer3d-overlay.visible {
+      display: flex;
+    }
+
+    .spinner-ring {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #cbd5e1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin360 0.85s linear infinite;
+    }
+
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+
+    .atom-inspector-bar {
+      padding: 11px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+    }
+
+    .focus-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .focus-btn {
+      background: var(--bg-card);
+      border: 1.5px solid #99f6e4;
+      background: var(--accent-soft);
+      color: #115e59;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .focus-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .control-panel-3d {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ctrl-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .ctrl-box h4 {
+      margin: 0 0 10px;
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+
+    .ctrl-row {
+      margin-bottom: 11px;
+    }
+
+    .ctrl-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .ctrl-label {
+      display: block;
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .radio-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .radio-pill-btn {
+      flex: 1 1 auto;
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .radio-pill-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .radio-pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      font-size: 0.81rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+    }
+
+    .legend-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      border: 1px solid rgba(15, 23, 42, 0.35);
+      flex-shrink: 0;
+    }
+
+    .discovery-box {
+      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%);
+      border: 1px solid #99f6e4;
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .discovery-box details {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1px solid #ccfbf1;
+      border-radius: 8px;
+      padding: 8px 11px;
+    }
+
+    .discovery-box summary {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .btn-jump-3d {
+      margin-top: 12px;
+      width: 100%;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f766e 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-jump-3d:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
        MODALS (DIDAKTIK & GLOSSAR/QUELLEN)
        ========================================================================== */
     .modal-backdrop {
@@ -1476,8 +1887,11 @@
       .module-nav {
         grid-template-columns: repeat(2, 1fr);
       }
-      .grid-snfg, .grid-2, .lab-grid, .case-selector, .compare-cards {
+      .grid-snfg, .grid-2, .lab-grid, .case-selector, .compare-cards, .lab3d-layout {
         grid-template-columns: 1fr;
+      }
+      .pdb-selector-grid {
+        grid-template-columns: repeat(2, 1fr);
       }
       .transfusion-grid {
         grid-template-columns: 1fr;
@@ -1491,7 +1905,7 @@
       .main-container {
         padding: 12px 12px 32px;
       }
-      .module-nav {
+      .module-nav, .pdb-selector-grid {
         grid-template-columns: 1fr;
       }
       .snfg-grid {
@@ -1533,8 +1947,8 @@
           </svg>
         </div>
         <div>
-          <h1 class="brand-title">GLYKO-LAB</h1>
-          <p class="brand-sub">Biochemische &amp; medizinische Bedeutung von Glykanen auf Proteinen (AHS SEK 2)</p>
+          <h1 class="brand-title">GLYKO-LAB – Der Zucker-Code der Proteine</h1>
+          <p class="brand-sub">Interaktives Lernlabor für Chemie SEK2 (AHS) · Biochemie &amp; Medizin</p>
         </div>
       </div>
 
@@ -1542,7 +1956,7 @@
         <!-- Globaler Niveau-Umschalter -->
         <div class="level-toggle" role="group" aria-label="Niveaustufe wählen">
           <button type="button" class="level-btn active" data-level="basis" id="btnLevelBasis">
-            Basis (AHS Regelunterricht)
+            Basis (Pflichtfach)
           </button>
           <button type="button" class="level-btn" data-level="deep" id="btnLevelDeep">
             Vertiefung (WPG / Matura)
@@ -1575,7 +1989,7 @@
         <div class="progress-track">
           <div class="progress-fill" id="progressFill"></div>
         </div>
-        <span class="progress-label" id="progressLabel">0 / 4 Module erkundet</span>
+        <span class="progress-label" id="progressLabel">0 / 5 Module erkundet</span>
       </div>
     </section>
 
@@ -1583,23 +1997,28 @@
     <nav class="module-nav" role="tablist" aria-label="Lernmodule">
       <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="mod1" id="tab-mod1">
         <span class="tab-num">Modul 1</span>
-        <span class="tab-title">Zucker-Baukasten &amp; Sequon-Scanner</span>
+        <span class="tab-title">1. Zucker-Baukasten</span>
         <span class="tab-check">✓ Erkundet</span>
       </button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="mod2" id="tab-mod2">
         <span class="tab-num">Modul 2</span>
-        <span class="tab-title">AB0-Blutgruppen chemisch</span>
+        <span class="tab-title">2. AB0-Blutgruppen</span>
         <span class="tab-check">✓ Erkundet</span>
       </button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="mod3" id="tab-mod3">
         <span class="tab-num">Modul 3</span>
-        <span class="tab-title">Medizinisches Glyko-Schalter-Labor</span>
+        <span class="tab-title">3. Glyko-Schalter-Labor</span>
         <span class="tab-check">✓ Erkundet</span>
       </button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="mod4" id="tab-mod4">
         <span class="tab-num">Modul 4</span>
-        <span class="tab-title">Biotech-Diagnose (Check)</span>
+        <span class="tab-title">4. Biotech-Diagnose</span>
         <span class="tab-check">✓ Gelöst</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="mod5" id="tab-mod5">
+        <span class="tab-num">Modul 5 <span class="tab-badge-3d">3D</span></span>
+        <span class="tab-title">5. 3D-Strukturlabor (PDB)</span>
+        <span class="tab-check">✓ Erkundet</span>
       </button>
     </nav>
 
@@ -1863,6 +2282,8 @@
               <h4 style="margin:6px 0 6px; font-size:0.96rem;">Biochemische &amp; medizinische Erklärung</h4>
               <p id="labBasisExplanation" style="margin:0; font-size:0.92rem; color:var(--text-main);"></p>
 
+              <div id="lab3dJumpWrap"></div>
+
               <div class="deep-box" id="labDeepBox"></div>
             </div>
           </div>
@@ -1895,6 +2316,125 @@
         <h3 style="margin:0 0 6px; color:var(--ok-text);" id="quizSummaryTitle"></h3>
         <p style="margin:0; color:var(--ok-text);" id="quizSummaryBody"></p>
       </div>
+    </section>
+
+    <!-- ======================================================================
+         MODUL 5: INTERAKTIVES 3D-STRUKTURLABOR (3Dmol.js & RCSB PDB)
+         ====================================================================== -->
+    <section class="module-panel" id="panel-mod5" role="tabpanel" aria-labelledby="tab-mod5">
+      <div id="help-mod5"></div>
+
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">3D-Strukturlabor: Echte Glykoproteine aus der Proteindatenbank (RCSB PDB)</h2>
+          <p class="card-subtitle">
+            Erkunde reale Röntgen- und Cryo-EM-Strukturen interaktiv in 3D: Ziehen zum Drehen, Mausrad/Pinch zum Zoomen, Klick auf ein Atom für chemische Details. Standardmäßig sind alle Zucker in den vertrauten <strong>SNFG-Farben</strong> aus Modul 1–3 eingefärbt!
+          </p>
+        </div>
+
+        <!-- Auswahl der 4 kuratierten PDB-Strukturen -->
+        <div class="pdb-selector-grid" id="pdbSelectorGrid"></div>
+
+        <!-- Hauptlayout: 3D-Viewer links + Steuerung & Steckbrief rechts -->
+        <div class="lab3d-layout">
+          <div>
+            <!-- Obere Viewer-Toolbar (Größe, Spin, Hintergrund, Reset) -->
+            <div class="viewer3d-toolbar">
+              <div class="toolbar-group">
+                <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">Größe:</span>
+                <div class="mini-seg" id="sizeSegBtns" role="group" aria-label="3D-Fenstergröße">
+                  <button type="button" class="mini-seg-btn" data-height="420">Kompakt (420px)</button>
+                  <button type="button" class="mini-seg-btn active" data-height="560">Standard (560px)</button>
+                  <button type="button" class="mini-seg-btn" data-height="720">Beamer (720px)</button>
+                </div>
+              </div>
+
+              <div class="toolbar-group">
+                <button type="button" class="tool-chip" id="btn3dSpin" aria-pressed="false">🔄 Auto-Spin</button>
+                <button type="button" class="tool-chip" id="btn3dBg" aria-pressed="false">🌙 Dunkel</button>
+                <button type="button" class="tool-chip" id="btn3dReset">🎯 Kamera-Reset</button>
+              </div>
+            </div>
+
+            <!-- 3Dmol.js Stage -->
+            <div class="viewer3d-stage" id="viewer3dStage">
+              <div class="viewer3d-canvas" id="viewer3dCanvas" aria-label="Interaktiver 3D-Molekülviewer"></div>
+              <div class="viewer3d-overlay" id="viewer3dOverlay" aria-live="polite">
+                <div class="spinner-ring" id="viewer3dSpinner"></div>
+                <div id="viewer3dOverlayText" style="font-weight:700; max-width:440px;">3D-Ansicht wird vorbereitet …</div>
+                <button type="button" class="btn-primary" id="btn3dRetry" style="display:none;">↻ Erneut laden</button>
+              </div>
+            </div>
+
+            <!-- Atom-Inspektor direkt unter dem 3D-Fenster -->
+            <div class="atom-inspector-bar" id="atomInspectorBar" aria-live="polite">
+              <span>🖱️ <strong>Atom-Inspektor:</strong> Klicke auf ein beliebiges Atom oder Zuckersymbol im 3D-Modell, um Baustein, Element, Kette und Position anzuzeigen.</span>
+            </div>
+
+            <!-- Struktur-spezifische Fokus-Zoom-Buttons -->
+            <div class="focus-bar" id="pdbFocusBar"></div>
+
+            <!-- Beobachtungsauftrag mit aufklappbarer Lösung -->
+            <div class="discovery-box" id="pdbDiscoveryBox" style="margin-top:14px;"></div>
+
+            <!-- Vertiefungsbox (sichtbar im Vertiefungsmodus): Flexibilität / B-Faktor -->
+            <div class="deep-box" id="pdbDeepBox"></div>
+          </div>
+
+          <!-- Rechte Spalte: Darstellungs-Steuerung, Legende & Steckbrief -->
+          <aside class="control-panel-3d">
+            <div class="ctrl-box">
+              <h4>Darstellung &amp; Filter</h4>
+
+              <div class="ctrl-row">
+                <span class="ctrl-label">Zucker-Farbmodus:</span>
+                <div class="radio-pills" id="ctrlSugarColor">
+                  <button type="button" class="radio-pill-btn active" data-val="snfg">SNFG-Farben</button>
+                  <button type="button" class="radio-pill-btn" data-val="cpk">CPK-Elemente</button>
+                </div>
+              </div>
+
+              <div class="ctrl-row">
+                <span class="ctrl-label">Glykan-Darstellung:</span>
+                <div class="radio-pills" id="ctrlGlycanStyle">
+                  <button type="button" class="radio-pill-btn active" data-val="sphere">Kalotten (Volumen)</button>
+                  <button type="button" class="radio-pill-btn" data-val="stick">Stäbchen</button>
+                  <button type="button" class="radio-pill-btn" data-val="ballstick">Kugel-Stab</button>
+                </div>
+              </div>
+
+              <div class="ctrl-row">
+                <span class="ctrl-label">Protein-Darstellung:</span>
+                <div class="radio-pills" id="ctrlProteinStyle">
+                  <button type="button" class="radio-pill-btn active" data-val="cartoon">Cartoon</button>
+                  <button type="button" class="radio-pill-btn" data-val="surface">Transp. Oberfläche</button>
+                  <button type="button" class="radio-pill-btn" data-val="hidden">Ausgeblendet (Nur Glykane!)</button>
+                </div>
+              </div>
+
+              <div class="ctrl-row" style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+                <label class="check-pill" style="width:100%;">
+                  <input type="checkbox" id="chk3dAnchors" checked />
+                  <span>Anker-Asparagine (Asn, orange)</span>
+                </label>
+                <label class="check-pill" style="width:100%;">
+                  <input type="checkbox" id="chk3dLabels" checked />
+                  <span>3D-Beschriftungen einblenden</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Dynamische Farblegende -->
+            <div class="ctrl-box">
+              <h4>Farblegende (SNFG &amp; Ketten)</h4>
+              <div class="legend-grid" id="pdbLegendGrid"></div>
+            </div>
+
+            <!-- Struktur-Steckbrief -->
+            <div class="ctrl-box" id="pdbProfileBox"></div>
+          </aside>
+        </div>
+      </article>
     </section>
   </main>
 
@@ -1939,8 +2479,9 @@
         <h3>Empfohlener Einsatz im Unterricht</h3>
         <ul>
           <li><strong>1 Doppelstunde (90–100 Min.):</strong> Einstieg mit Modul 1 (20 Min.) → Brücke zum Vorwissen in Modul 2 (15 Min.) → Erarbeitungsphase im Glyko-Schalter-Labor Modul 3 (35 Min.) → Sicherung &amp; Transfer in Modul 4 (20 Min.).</li>
+          <li><strong>3D-Erweiterung / Wahlpflichtfach (20–30 Min.):</strong> Mit <strong>Modul 5 (3D-Strukturlabor)</strong> prüfen SchülerInnen die 2D-Modelle an echten Röntgen- und Cryo-EM-Strukturen aus der RCSB PDB (z. B. Protein ausblenden und räumliches Volumen der Glykane direkt vergleichen).</li>
           <li><strong>Binnendifferenzierung:</strong> Schnelle SchülerInnen oder WPG-Gruppen schalten oben rechts auf <strong>„Vertiefung (WPG / Matura)“</strong> um und erhalten automatisch vertiefende violette Zusatzboxen ohne Überforderung der Regelklasse.</li>
-          <li><strong>Hilfesystem:</strong> In jedem Modul gibt es oben eine aufklappbare Hilfe-Box mit Alltagsanalogie, Lernziel und direkten Quellenlinks.</li>
+          <li><strong>Hilfesystem:</strong> In jedem der 5 Module gibt es oben eine aufklappbare Hilfe-Box mit Alltagsanalogie, Lernziel und direkten Quellenlinks.</li>
         </ul>
       </div>
     </div>
@@ -1957,7 +2498,7 @@
       </div>
       <div class="modal-body">
         <div class="modal-tabs" role="tablist">
-          <button type="button" class="modal-tab-btn active" data-mtab="glossary">A–Z Glossar (14 Begriffe)</button>
+          <button type="button" class="modal-tab-btn active" data-mtab="glossary">A–Z Glossar (19 Begriffe)</button>
           <button type="button" class="modal-tab-btn" data-mtab="sources">Kuratierte Quellen &amp; 3D-Strukturen</button>
         </div>
 
@@ -2040,16 +2581,44 @@
         {
           id: "pdb_3ave",
           category: "Interaktive 3D-Struktur (RCSB PDB)",
-          title: "RCSB PDB 3AVE – IgG1-Fc-Fragment mit Asn297-Glykan",
-          desc: "Reale Röntgenkristallstruktur des Fc-Stamms eines IgG1-Antikörpers mit deutlich sichtbaren Zuckerketten.",
+          title: "RCSB PDB 3AVE – IgG1-Fc-Fragment mit fucosyliertem Asn297-Glykan",
+          desc: "Reale Röntgenkristallstruktur (2,0 Å) des Fc-Stamms eines menschlichen IgG1-Antikörpers mit deutlich sichtbaren Zuckerketten.",
           url: "https://www.rcsb.org/structure/3AVE"
         },
         {
-          id: "pdb_6vsb",
+          id: "pdb_3ay4",
           category: "Interaktive 3D-Struktur (RCSB PDB)",
-          title: "RCSB PDB 6VSB – SARS-CoV-2 Spike-Glykoprotein",
-          desc: "Kryo-EM-Struktur des trimeren Spike-Proteins mit Rezeptorbindedomäne (RBD) in der Up-Konformation.",
-          url: "https://www.rcsb.org/structure/6VSB"
+          title: "RCSB PDB 3AY4 – Afucosyliertes IgG1-Fc + NK-Zell-Rezeptor FcγRIIIa",
+          desc: "Röntgenstruktur (2,2 Å) der direkten Glykan-Glykan-Wechselwirkung zwischen Antikörper (Asn297) und NK-Zell-Rezeptor (Asn162).",
+          url: "https://www.rcsb.org/structure/3AY4"
+        },
+        {
+          id: "pdb_6m0j",
+          category: "Interaktive 3D-Struktur (RCSB PDB)",
+          title: "RCSB PDB 6M0J – SARS-CoV-2 Spike-RBD gebunden an humanes ACE2",
+          desc: "Röntgenstruktur (2,45 Å) der Virus-Andockstelle mit glykanfreier Bindungsfläche und konserviertem Asn343-Glykan.",
+          url: "https://www.rcsb.org/structure/6M0J"
+        },
+        {
+          id: "pdb_6vxx",
+          category: "Interaktive 3D-Struktur (RCSB PDB)",
+          title: "RCSB PDB 6VXX – SARS-CoV-2 Spike-Trimer (Cryo-EM, Glykan-Schild)",
+          desc: "Cryo-EM-Struktur (2,8 Å) des kompletten Spike-Trimers mit über 30 aufgelösten N-Glykan-Stämmen auf der Außenseite.",
+          url: "https://www.rcsb.org/structure/6VXX"
+        },
+        {
+          id: "uniprot",
+          category: "Protein- & Glykosylierungsdatenbank",
+          title: "UniProtKB – Globale Proteindatenbank (inkl. Glykosylierungsstellen)",
+          desc: "Ermöglicht das Nachschlagen realer Aminosäuresequenzen, Sequons und annotierter N-/O-Glykosylierungspositionen (z. B. humanes EPO P01588).",
+          url: "https://www.uniprot.org/"
+        },
+        {
+          id: "kegg_glycan",
+          category: "Biochemische Datenbank (KEGG)",
+          title: "KEGG GLYCAN – Datenbank für Glykanstrukturen & Biosynthesewege",
+          desc: "Übersicht über enzymatische Biosynthesewege von N- und O-Glykanen sowie AB0-Blutgruppen-Glykosyltransferasen.",
+          url: "https://www.genome.jp/kegg/glycan/"
         }
       ],
 
@@ -2097,7 +2666,18 @@
             "Du wählst die passende Glyko-Engineering-Strategie für die Krebstherapie aus."
           ],
           tips: "Kein Stress bei Fehlern: Klicke vor dem Raten gern auf „Tipp anzeigen“ – es gibt zwei gestufte Hilfen pro Fall.",
-          sourceIds: ["wiki_epo", "pdb_3ave", "pdb_6vsb"]
+          sourceIds: ["wiki_epo", "pdb_3ave", "uniprot"]
+        },
+        mod5: {
+          title: "Hilfe & Hintergrund zu Modul 5 (3D-Strukturlabor mit 3Dmol.js)",
+          analogy: "Bisher haben wir Glykoproteine als flache Schaltpläne betrachtet. Jetzt schaust du mit einer echten 3D-Molekülkamera in reale Labordaten (RCSB PDB) – und siehst, wie groß und raumgreifend Zuckerketten in Wirklichkeit sind!",
+          learn: [
+            "Du verbindest die 2D-SNFG-Farben aus Modul 1–3 direkt mit echten 3D-Atomkoordinaten (NAG, FUC, BMA, MAN, GAL).",
+            "Du erkennst durch Umschalten auf Kalotten und Ausblenden des Proteins das wahre räumliche Volumen von Glykanen.",
+            "Du überprüfst die medizinischen Befunde aus Modul 3 (Kern-Fucose, Glykan-Glykan-Brücke, virale Tarnkappe) am Originalmolekül."
+          ],
+          tips: "Maus ziehen = Drehen · Mausrad/Pinch = Zoomen · Rechtsklick/Zwei-Finger-Ziehen = Verschieben · Klick auf ein Atom = Details im Atom-Inspektor unten. Nutze die grünen Fokus-Buttons für gezielte Kamera-Zooms!",
+          sourceIds: ["pdb_3ave", "pdb_3ay4", "pdb_6m0j", "pdb_6vxx", "kegg_glycan"]
         }
       },
 
@@ -2324,6 +2904,10 @@
             <p style="margin:0 0 6px;">Jede schwere Kette von IgG1 trägt an <strong>Asn297</strong> in der C<sub>H</sub>2-Domäne ein konserviertes N-Glykan (3D-Struktur: <a href="https://www.rcsb.org/structure/3AVE" target="_blank" rel="noopener noreferrer">RCSB PDB 3AVE ↗</a>).</p>
             <p style="margin:0;">Zur industriellen Produktion afucosylierter Krebs-Antikörper (z. B. <em>Obinutuzumab</em> gegen Leukämie) schaltet man in CHO-Produktionszellen gezielt das Gen für die <strong>α-1,6-Fucosyltransferase (FUT8)</strong> aus (Knockout). Ohne Kern-Fucose entstehen günstige Glykan-Glykan-Kontakte zum Asn162-Glykan des FcγRIIIa-Rezeptors.</p>
           `,
+          jump3d: {
+            pdbId: "3AVE",
+            label: "🔬 In echtem 3D ansehen (PDB 3AVE / 3AY4)"
+          },
           sugarNotes: {
             Fuc: "Kern-Fucose (Fuc): Verursacht durch ihre räumliche Lage eine sterische Hinderung gegenüber dem NK-Zell-Rezeptor. Ihr Entfernen steigert die Affinität ~50-fach!",
             GlcNAc: "GlcNAc: Verankert das N-Glykan fest an Asparagin-297 (Asn297) in der Fc-Domäne des Antikörpers.",
@@ -2363,138 +2947,124 @@
           },
           deepHtml: `
             <div class="deep-label">Vertiefung · WPG / Matura (Struktur &amp; Dilemma des Virus)</div>
-            <p style="margin:0 0 6px;">Das trimere SARS-CoV-2 Spike-Protein besitzt <strong>22 N-Glykosylierungsstellen pro Monomer (66 pro Trimer)</strong> (3D-Struktur: <a href="https://www.rcsb.org/structure/6VSB" target="_blank" rel="noopener noreferrer">RCSB PDB 6VSB ↗</a>).</p>
+            <p style="margin:0 0 6px;">Das trimere SARS-CoV-2 Spike-Protein besitzt <strong>22 N-Glykosylierungsstellen pro Monomer (66 pro Trimer)</strong> (3D-Struktur: <a href="https://www.rcsb.org/structure/6VXX" target="_blank" rel="noopener noreferrer">RCSB PDB 6VXX ↗</a>).</p>
             <p style="margin:0;"><strong>Evolutionäres Dilemma:</strong> Ein 100 % geschlossener Schild ist unmöglich – zum Andocken an menschliches ACE2 muss die Rezeptorbindedomäne (RBD) kurzzeitig aus der Deckung in die „Up“-Konformation klappen. Die Glykane an <strong>Asn165</strong> und <strong>Asn234</strong> wirken dabei sogar wie molekulare Stützstreben für diese offene Stellung!</p>
           `,
+          jump3d: {
+            pdbId: "6M0J",
+            label: "🔬 In echtem 3D ansehen (PDB 6VXX / 6M0J)"
+          },
           sugarNotes: {
-            Man: "Mannose-reiche Glykane: Auf sehr dicht besetzten Virusoberflächen können Wirtsenzyme die Ketten oft nicht vollständig prozessieren – es bleiben dichte Mannose-Büschel stehen.",
-            GlcNAc: "GlcNAc: Bildet die Basis der 66 N-Glykane pro Spike-Trimer.",
-            Gal: "Galactose: Baustein komplexer Glykan-Äste, die beweglich über die Virusoberfläche schwingen.",
-            Neu5Ac: "Sialinsäure (Neu5Ac): Körpereigene Kappe am äußeren Rand – lässt das Virus für das Immunsystem wie „selbst“ erscheinen.",
-            Fuc: "Fucose: Häufiger Bestandteil der komplexen Wirts-Glykane auf dem Spike-Protein."
+            GlcNAc: "GlcNAc: Bildet die kovalente Wurzel jedes viralen N-Glykans an den 22 Asparagin-Stellen pro Spike-Monomer.",
+            Man: "Mannose (Man): Viele virale Glykane bleiben im Mannose-reichen Zustand und bilden dichte, bewegliche Büschel.",
+            Gal: "Galactose (Gal): Sitzt in den äußeren Ästen komplexer Glykane und vergrößert das abgeschirmte Volumen.",
+            Fuc: "Fucose (Fuc): Kommt häufig als Kern-Fucose in menschlich prozessierten Virus-Glykanen vor.",
+            Neu5Ac: "Sialinsäure (Neu5Ac): Negativ geladene Endkappe, die den Glykan-Schild nach außen zusätzlich abschirmt."
           }
         }
       },
 
-      // Modul 4: Biotech-Diagnose (3 Fallstudien)
+      // Modul 4: 3 Transfer-Diagnosefälle
       diagnosisCases: [
         {
           id: "diag1",
-          badge: "Fallstudie 1 · Biopharmazeutische Produktion",
-          title: "Der rätselhafte Bakterien-Flop",
-          scenario: "Ein junges Biotech-Start-up möchte Geld sparen und lässt menschliches Erythropoetin (EPO) in schnell wachsenden E.-coli-Bakterien herstellen. Im Reagenzglas bindet das bakterielle EPO wunderbar an den EPO-Rezeptor – im lebenden Organismus zeigt es aber fast keine Wirkung. Was ist die Hauptursache?",
+          badge: "Fall 1 · Biopharmazeutika-Produktion",
+          title: "Warum wirkt das günstige EPO aus E. coli nicht?",
+          scenario: "Ein Biotech-Start-up lässt menschliches Erythropoetin (EPO) kostengünstig in <em>E.-coli</em>-Bakterien herstellen. Eine Analyse beweist: Die Aminosäuresequenz des Proteins ist zu 100 % identisch mit menschlichem EPO. Im medizinischen Test ist das Präparat jedoch nach wenigen Minuten aus dem Blut verschwunden und zeigt kaum Wirkung. Was ist die biochemische Ursache?",
           hasGelSvg: false,
           hints: [
-            "Tipp 1: Überlege, welchen Zellbestandteil (ER & Golgi-Apparat) Bakterien als Prokaryoten NICHT besitzen.",
-            "Tipp 2: Denke an Modul 3 (Fall EPO): Was passiert im Blut mit einem EPO-Molekül, dem seine schützenden Zuckerketten und Sialinsäure-Kappen fehlen?"
+            "Tipp 1: Vergleiche den Zellaufbau von Bakterien (Prokaryoten) und menschlichen Zellen (Eukaryoten). Welche Zellorganellen fehlen Bakterien?",
+            "Tipp 2: Denk an Modul 3 (Fall EPO): Welcher Teil des Hormons verhindert den raschen Abbau im Körper – und können E.-coli-Bakterien diesen Teil überhaupt herstellen?"
           ],
           options: [
             {
               letter: "A",
-              text: "Bakterien verwenden einen anderen genetischen Code und bauen deshalb die falsche Aminosäuresequenz ein.",
+              text: "Bakterien verwenden andere Aminosäuren als Menschen, sodass das Protein sofort zerfällt.",
               correct: false,
-              feedback: "Nicht ganz: Der genetische Code ist nahezu universell – die reine Aminosäurekette (Primärstruktur) stimmt und bindet im Reagenzglas ja auch an den Rezeptor! Das Problem entsteht erst nach der Translation."
+              feedback: "Der genetische Code und die 20 proteinogenen Aminosäuren sind nahezu universell – laut Angabe ist die Aminosäuresequenz sogar zu 100 % korrekt."
             },
             {
               letter: "B",
-              text: "E. coli führt keine menschliche N-/O-Glykosylierung durch – ohne schützende Glykane und Sialinsäuren wird das EPO im Körper extrem rasch abgebaut und ausgeschieden.",
+              text: "E.-coli-Bakterien besitzen keinen eukaryotischen ER-/Golgi-Apparat für menschliche Glykosylierung – ohne Glykane und Sialinsäure wird EPO extrem schnell abgebaut.",
               correct: true,
-              feedback: "Exakt diagnostiziert! Prokaryoten wie E. coli fehlen ER und Golgi-Apparat für komplexe menschliche Glykosylierung. Deshalb müssen Glykoprotein-Medikamente wie EPO oder Antikörper in eukaryotischen Säugerzellen (meist CHO-Zellen) hergestellt werden."
+              feedback: "Genau richtig! Ohne die 3 N-Glykane, das O-Glykan und vor allem die negativ geladenen Sialinsäure-Kappen verliert EPO seine Stabilität und Plasmahalbwertszeit. Deshalb produziert die Pharmaindustrie Glykoproteine in eukaryotischen Säugerzellen (meist CHO-Zellen)."
             },
             {
               letter: "C",
-              text: "Bakterien hängen zu viel Kern-Fucose an das EPO, wodurch es sofort verklumpt.",
+              text: "E. coli hängt versehentlich zu viele rote Fucose-Dreiecke an, wodurch das Hormon im Blut verklumpt.",
               correct: false,
-              feedback: "Umgekehrt: E. coli fehlt der eukaryotische Glykosylierungsapparat für menschliche N-Glykane und Kern-Fucose. Zudem war Kern-Fucose der Schalter bei IgG1-Antikörpern, nicht das Hauptproblem bei bakteriellem EPO."
-            },
-            {
-              letter: "D",
-              text: "EPO aus Bakterien löst im Blut sofort eine AB0-Blutgruppen-Agglutination aus.",
-              correct: false,
-              feedback: "Nein – das AB0-System betrifft spezielle Endzucker (GalNAc/Gal) auf Erythrozyten. Bakterielles EPO trägt gar keine menschlichen AB0-Zucker."
+              feedback: "Nicht ganz – E. coli hängt nicht „zu viele“, sondern gar keine menschlichen N- und O-Glykane an das EPO-Protein an."
             }
           ],
-          deepNote: "In der Praxis stammen heute über 70 % aller zugelassenen therapeutischen Glykoproteine aus <strong>CHO-Zellen</strong> (Chinese Hamster Ovary), weil diese menschlich-ähnliche N-Glykosylierungen mit Sialinsäure-Kappen erzeugen können."
+          deepNote: "In der modernen Biotechnologie sind <strong>CHO-Zellen</strong> (<em>Chinese Hamster Ovary</em>) der Goldstandard für Biopharmazeutika wie EPO und monoklonale Antikörper, weil sie menschlich kompatible komplexe N-Glykane inklusive Sialinsäure-Kappen im ER und Golgi-Apparat aufbauen können."
         },
         {
           id: "diag2",
-          badge: "Fallstudie 2 · Dopinganalytik (IEF-Gel)",
-          title: "Doping-Detektiv im Labor",
-          scenario: "Bei einer isoelektrischen Fokussierung (IEF) wandern Proteine in einem pH-Gradienten im elektrischen Feld bis zu dem pH-Wert, an dem ihre Gesamtladung null ist (isoelektrischer Punkt pI). Links befindet sich der saure Bereich beim Pluspol (Anode), rechts der basischere Bereich beim Minuspol (Kathode). Vergleiche Spur A und Spur B unten: Welche EPO-Probe trägt im Schnitt MEHR Sialinsäure-Reste?",
+          badge: "Fall 2 · Analytik & Dopingkontrolle",
+          title: "Gel-Detektiv: Welche EPO-Probe trägt mehr Sialinsäuren?",
+          scenario: "In der Dopinganalytik werden zwei EPO-Proben (<strong>Probe A</strong> und <strong>Probe B</strong>) mittels <strong>isoelektrischer Fokussierung (IEF)</strong> in einem elektrischen Feld mit pH-Gradient getrennt. Proteine wandern dabei so lange, bis ihre Gesamtladung null ist (isoelektrischer Punkt pI). Analysiere das Bandenmuster im Gel:",
           hasGelSvg: true,
           hints: [
-            "Tipp 1: Welche elektrische Ladung trägt jede Sialinsäure (Neu5Ac) bei physiologischem pH-Wert?",
-            "Tipp 2: Je mehr negativ geladene –COO⁻-Gruppen ein Molekül hat, desto stärker wird es vom Pluspol (Anode, links im sauren Bereich) angezogen bzw. desto niedriger ist sein pI."
+            "Tipp 1: Welche elektrische Ladung trägt jede einzelne Sialinsäure-Kappe (Neu5Ac) bei physiologischem pH-Wert?",
+            "Tipp 2: Je mehr negativ geladene Carboxylatgruppen (–COO⁻) ein Glykoprotein trägt, desto stärker wird es vom Pluspol (Anode, saurer Bereich pH 3–4 links) angezogen."
           ],
           options: [
             {
               letter: "A",
-              text: "Probe A (Banden weiter links, Richtung saurer Anode / niedrigerer pI)",
+              text: "Probe A trägt mehr negativ geladene Sialinsäuren (–COO⁻) pro Molekül und wandert deshalb weiter in den sauren Bereich Richtung Pluspol (Anode).",
               correct: true,
-              feedback: "Volltreffer! Jede zusätzliche Sialinsäure bringt eine saure Carboxylatgruppe (–COO⁻, pKₐ ≈ 2,6) mit. Dadurch wird das Glykoprotein stärker negativ geladen, sein isoelektrischer Punkt sinkt und die Banden wandern weiter nach links in den sauren Bereich Richtung Pluspol (Anode)."
+              feedback: "Perfekt analysiert! Jede zusätzliche Sialinsäure (pKₐ ≈ 2,6) liefert eine negative Ladung (–COO⁻) und senkt den isoelektrischen Punkt (pI). Deshalb liegen die Banden von Probe A weit links im sauren Bereich (typisch z. B. für hyperglykosyliertes Darbepoetin alfa)."
             },
             {
               letter: "B",
-              text: "Probe B (Banden weiter rechts, Richtung basischer Kathode / höherer pI)",
+              text: "Probe B trägt mehr Sialinsäuren, weil negativ geladene Zucker immer zum Minuspol (Kathode) wandern.",
               correct: false,
-              feedback: "Genau umgekehrt: Rechts (bei höherem pH-Wert) liegen die weniger sauren Moleküle mit WENIGER negativ geladenen Sialinsäure-Resten (typisch z. B. für klassisches rekombinantes Epoetin im Vergleich zu stärker sialyliertem Darbepoetin)."
+              feedback: "Achte auf die Elektrostatik: Gleichnamige Ladungen stoßen sich ab! Negativ geladene Sialinsäuren (–COO⁻) werden vom Minuspol abgestoßen und wandern zum Pluspol (Anode, links)."
             },
             {
               letter: "C",
-              text: "Beide Proben tragen gleich viele Sialinsäuren, weil Zucker elektrisch ungeladen sind.",
+              text: "Beide Proben haben identische Glykane – die Banden trennen sich nur nach der Masse der Aminosäurekette.",
               correct: false,
-              feedback: "Achtung – genau das ist der häufigste Irrtum! Neutrale Zucker wie Glucose oder Galactose sind zwar ungeladen, aber Sialinsäure (Neu5Ac) ist eine Zuckersäure mit einer negativ geladenen Carboxylatgruppe (–COO⁻)."
-            },
-            {
-              letter: "D",
-              text: "Das lässt sich aus einem IEF-Gel nicht ablesen, weil nur die Molekülmasse getrennt wird.",
-              correct: false,
-              feedback: "Verwechslung mit der SDS-PAGE! Bei der isoelektrischen Fokussierung (IEF) erfolgt die Trennung gezielt nach der elektrischen Ladung (isoelektrischer Punkt pI), nicht nach der Größe."
+              feedback: "Die Protein-Kette ist bei EPO immer gleich lang. Die IEF trennt gezielt nach der elektrischen Ladung (pI), und genau diese wird durch die Anzahl der Sialinsäuren bestimmt."
             }
           ],
-          deepNote: "Genau dieses Prinzip nutzte die Welt-Anti-Doping-Agentur (WADA) seit den Olympischen Spielen 2000 in Sydney: Körpereigenes EPO, rekombinantes Epoetin und hyperglykosyliertes Darbepoetin alfa erzeugen jeweils charakteristische Bandenmuster („Isoformen“) im IEF-Gel."
+          deepNote: "Die mehrere Banden pro Spur (Isoformen) entstehen durch <strong>Mikroheterogenität</strong>: Da die Glykosylierung nicht direkt an einer DNA-Matrize abgelesen wird, trägt ein EPO-Präparat eine charakteristische Mischung aus Molekülen mit z. B. 10, 11, 12, 13 oder 14 Sialinsäuren – wie ein chemischer Fingerabdruck."
         },
         {
           id: "diag3",
-          badge: "Fallstudie 3 · Onkologie & Glyko-Engineering",
-          title: "Krebs-Antikörper optimieren",
-          scenario: "Ein Forschungsteam entwickelt einen therapeutischen IgG1-Antikörper gegen eine Leukämie-Form. Der Antikörper bindet bereits hervorragend an die Tumorzellen, aber die Natürlichen Killerzellen (NK-Zellen) zerstören die markierten Tumorzellen noch zu schwach. Welche gezielte Modifikation am Asn297-Glykan im Fc-Stamm führt zum größten Durchbruch?",
+          badge: "Fall 3 · Onkologie & Glyko-Engineering",
+          title: "Antikörper-Design gegen Leukämiezellen",
+          scenario: "Dein Forschungsteam optimiert einen therapeutischen IgG1-Antikörper für die Krebstherapie. Der Antikörper erkennt Tumorzellen bereits sehr gut, aktiviert aber die Natürlichen Killerzellen (NK-Zellen) noch zu schwach. Welche gezielte Änderung am Asn297-Glykan der Fc-Domäne löst das Problem am effektivsten?",
           hasGelSvg: false,
           hints: [
-            "Tipp 1: Erinnere dich an Modul 3 (Fall 2: IgG1-Antikörper). Welches rote Dreieck bremst den FcγRIIIa-Rezeptor der NK-Zelle aus?",
-            "Tipp 2: Das Verfahren nennt sich „Afucosylierung“ – dabei wird ein ganz bestimmter 6-Desoxyzucker weggelassen."
+            "Tipp 1: Erinnere dich an Fall 2 im Glyko-Schalter-Labor (Modul 3) oder an die 3D-Struktur 3AVE/3AY4: Welcher einzelne Zuckerbaustein stört den Kontakt zur NK-Zelle sterisch?",
+            "Tipp 2: Entfernt man das rote Dreieck am ersten GlcNAc-Baustein (Afucosylierung), steigt die Affinität zum NK-Zell-Rezeptor FcγRIIIa um das ~50-Fache."
           ],
           options: [
             {
               letter: "A",
-              text: "Alle Glykane vollständig entfernen (Deglykosylierung an Asn297), damit die NK-Zelle direkt ans Protein kommt.",
+              text: "Das gesamte Asn297-Glykan entfernen, damit der Antikörper leichter und kleiner wird.",
               correct: false,
-              feedback: "Überraschenderweise genau falsch! Fehlt das gesamte Asn297-Glykan, kollabiert die räumliche Öffnung der Fc-Domäne – der Antikörper verliert seine Bindungsfähigkeit an NK-Zell-Rezeptoren nahezu vollständig."
+              feedback: "Falle! Ohne das gesamte Asn297-Glykan klappt die Fc-Domäne zusammen und der Antikörper verliert fast seine gesamte Fähigkeit, NK-Zellen zu aktivieren."
             },
             {
               letter: "B",
-              text: "Die einzelne Kern-Fucose am Asn297-Glykan entfernen (Afucosylierung), um die sterische Hinderung aufzuheben.",
-              correct: true,
-              feedback: "Perfekte Diagnose! Ohne die rote Kern-Fucose entfällt die sterische Blockade am FcγRIIIa-Rezeptor der NK-Zelle. Die Bindungsaffinität steigt um etwa das 50-Fache und verstärkt die Tumorzell-Zerstörung (ADCC) dramatisch."
+              text: "Zusätzliche Kern-Fucose anhängen, um das Glykan stabiler zu machen.",
+              correct: false,
+              feedback: "Genau das Gegenteil passiert: Kern-Fucose wirkt räumlich (sterisch) wie ein Bremsklotz zwischen Antikörper und NK-Zell-Rezeptor."
             },
             {
               letter: "C",
-              text: "Möglichst viele zusätzliche GalNAc-Reste (Blutgruppe A) anhängen.",
-              correct: false,
-              feedback: "Das wäre gefährlich und wirkungslos für NK-Zellen: Fremde Blutgruppen-Zucker könnten unerwünschte Immunreaktionen durch körpereigene Anti-A-Antikörper auslösen."
-            },
-            {
-              letter: "D",
-              text: "Asparagin-297 durch Prolin ersetzen, damit das Sequon stabiler wird.",
-              correct: false,
-              feedback: "Doppelt ungünstig: Ohne Asparagin gibt es gar keine N-Glykosylierung mehr, und Prolin würde die lokale Peptidkette zusätzlich starr abknicken."
+              text: "Die einzelne Kern-Fucose entfernen (Afucosylierung, z. B. durch FUT8-Knockout), sodass der NK-Zell-Rezeptor eng andocken kann.",
+              correct: true,
+              feedback: "Volltreffer! Durch das Weglassen der einzigen Kern-Fucose fällt die sterische Blockade weg, und es bilden sich stabile Glykan-Glykan-Wasserstoffbrücken zum FcγRIIIa-Rezeptor der NK-Zelle – genau dieses Prinzip nutzt das Krebsmedikament Obinutuzumab."
             }
           ],
-          deepNote: "Klinisch erfolgreich umgesetzt wurde dieses Glyko-Engineering u. a. beim zugelassenen Anti-CD20-Antikörper <strong>Obinutuzumab</strong> (hergestellt in gentechnisch veränderten CHO-Zellen mit reduzierter FUT8-Aktivität)."
+          deepNote: "In der industriellen Herstellung wird in CHO-Zellen das Gen <strong>FUT8</strong> (α-1,6-Fucosyltransferase) ausgeschaltet. Dadurch entstehen zu nahezu 100 % afucosylierte Antikörper mit bis zu 50–100-fach gesteigerter ADCC-Wirksamkeit."
         }
       ],
 
-      // 14 Glossar-Begriffe (A–Z)
+      // 19 Glossar-Begriffe (A–Z)
       glossary: [
         {
           term: "ADCC (Antikörperabhängige zellvermittelte Zytotoxizität)",
@@ -2509,8 +3079,16 @@
           def: "Zuckerbindendes Rezeptorprotein auf Leberzellen, das freiliegende Galactose-Enden an gealterten Blutproteinen erkennt und deren raschen Abbau (Clearance) einleitet."
         },
         {
+          term: "B-Faktor / Glykan-Flexibilität",
+          def: "Maß für die thermische Beweglichkeit von Atomen in Kristall- oder Cryo-EM-Strukturen. Weil äußere Zuckeräste von Glykanen wie „molekulare Scheibenwischer“ stark schwingen, haben sie hohe B-Faktoren und sind im 3D-Modell oft unsichtbar."
+        },
+        {
           term: "CHO-Zellen",
           def: "Chinese Hamster Ovary Zellen – robuste Säugerzelllinien, die in der Biotechnologie standardmäßig zur Produktion menschlich glykosylierter Arzneimittel (z. B. EPO, Antikörper) eingesetzt werden."
+        },
+        {
+          term: "Cryo-EM (Kryo-Elektronenmikroskopie)",
+          def: "Strukturbiologisches Verfahren, bei dem Biomoleküle schockgefroren und im Elektronenmikroskop abgebildet werden – ideal für sehr große Glykoproteine wie das SARS-CoV-2 Spike-Trimer (PDB 6VXX)."
         },
         {
           term: "Epitop",
@@ -2525,16 +3103,24 @@
           def: "Ein Protein, das eine oder mehrere kovalent gebundene Zuckerketten (Glykane) trägt. Über die Hälfte aller menschlichen Proteine sind Glykoproteine."
         },
         {
-          term: "Glykosylierung (N- und O-verknüpft)",
-          def: "Enzymatische Anheftung von Glykanen an Proteine. Bei der N-Glykosylierung bindet der Zucker an die Amidgruppe von Asparagin (im Sequon Asn–X–Ser/Thr), bei der O-Glykosylierung an die OH-Gruppe von Serin oder Threonin."
-        },
-        {
           term: "Glykosyltransferase",
           def: "Enzym, das einen aktivierten Zuckerbaustein gezielt auf ein Zielmolekül überträgt (z. B. A- und B-Transferase beim AB0-System oder FUT8 für Kern-Fucose)."
         },
         {
-          term: "Isoelektrische Fokussierung (IEF)",
+          term: "IEF (Isoelektrische Fokussierung)",
           def: "Elektrophorese-Verfahren in einem pH-Gradienten, das Proteine nach ihrer elektrischen Ladung (isoelektrischer Punkt pI) trennt – ideal zum Nachweis unterschiedlicher Sialinsäure-Gehalte bei EPO."
+        },
+        {
+          term: "N-Glykosylierung",
+          def: "Kovalente Verknüpfung eines verzweigten Glykans an den Amid-Stickstoff (N) von Asparagin im Erkennungsmotiv Asn–X–Ser/Thr (X ≠ Pro). Beginnt im rauen ER und wird im Golgi-Apparat weiterbearbeitet."
+        },
+        {
+          term: "O-Glykosylierung",
+          def: "Kovalente Verknüpfung von Zuckern (meist startend mit GalNAc) an den Hydroxyl-Sauerstoff (O) der Aminosäuren Serin oder Threonin im Golgi-Apparat – ohne starres 3er-Sequon."
+        },
+        {
+          term: "PDB (Protein Data Bank / RCSB PDB)",
+          def: "Weltweites, frei zugängliches Archiv für experimentell bestimmte 3D-Strukturen von Proteinen, Nukleinsäuren und Glykoproteinen (jeder Eintrag besitzt einen 4-stelligen Code wie 3AVE oder 6VXX)."
         },
         {
           term: "Posttranslationale Modifikation (PTM)",
@@ -2550,9 +3136,149 @@
         },
         {
           term: "SNFG (Symbol Nomenclature for Glycans)",
-          def: "Weltweit standardisiertes Farb- und Formensystem zur übersichtlichen Darstellung von Monosacchariden (z. B. blaues Quadrat = GlcNAc, violette Raute = Sialinsäure)."
+          def: "Weltweit standardisiertes Farb- und Formensystem zur übersichtlichen Darstellung von Monosacchariden (z. B. blaues Quadrat = GlcNAc, rotes Dreieck = Fucose, violette Raute = Sialinsäure)."
+        },
+        {
+          term: "Sterische Hinderung",
+          def: "Räumliche Blockade durch ausladende Atomgruppen oder Zuckerketten – verhindert etwa bei Prolin das Sequon-Andocken, bei Kern-Fucose die enge NK-Zell-Bindung oder bei Viren das Andocken von Antikörpern."
         }
-      ]
+      ],
+
+      // Modul 5: Kuratierte reale RCSB PDB-Strukturen & SNFG-3D-Farbzuordnung
+      snfg3dColors: {
+        NAG: { color: "#0072BC", name: "GlcNAc (N-Acetylglucosamin)", snfg: "Blaues Quadrat", note: "Anker-Zucker am Asparagin und Grundbaustein der Antennen." },
+        FUC: { color: "#ED1C24", name: "α-L-Fucose", snfg: "Rotes Dreieck", note: "6-Desoxyzucker – blockiert am IgG1-Fc sterisch den NK-Zell-Rezeptor!" },
+        FUL: { color: "#ED1C24", name: "β-L-Fucose", snfg: "Rotes Dreieck", note: "6-Desoxyzucker (L-Konfiguration, fehlende OH-Gruppe an C6)." },
+        BMA: { color: "#00A651", name: "β-D-Mannose", snfg: "Grüner Kreis", note: "Zentraler Verzweigungsknoten im Kern jedes menschlichen N-Glykans." },
+        MAN: { color: "#00A651", name: "α-D-Mannose", snfg: "Grüner Kreis", note: "Bildet die beiden Y-Äste des N-Glykan-Kerns." },
+        GAL: { color: "#FFD400", name: "D-Galactose", snfg: "Gelber Kreis", note: "Äußerer Antennenzucker – ungeschützt ein Abbau-Signal für die Leber." },
+        SIA: { color: "#A54399", name: "Sialinsäure (Neu5Ac)", snfg: "Violette Raute", note: "Bei pH 7,4 negativ geladene (–COO⁻) Schutzkappe ganz außen." },
+        NGA: { color: "#F59E0B", name: "GalNAc (N-Acetylgalactosamin)", snfg: "Gelbes Quadrat", note: "Endzucker der Blutgruppe A und Startbaustein vieler O-Glykane." }
+      },
+
+      pdbStructures: {
+        "3AVE": {
+          id: "3AVE",
+          shortTitle: "Humanes IgG1-Fc (fucosyliert)",
+          subtitle: "Vollständige N-Glykane im Antikörper-Hufeisen",
+          method: "Röntgenkristallographie · 2,00 Å",
+          largeHint: false,
+          url: "https://www.rcsb.org/structure/3AVE",
+          chains: [
+            { id: "A", label: "IgG1 Schwere Kette A", color: "#64748b" },
+            { id: "B", label: "IgG1 Schwere Kette B", color: "#cbd5e1" }
+          ],
+          anchors: [
+            { chain: "A", resi: 297, label: "Asn297 (A)" },
+            { chain: "B", resi: 297, label: "Asn297 (B)" }
+          ],
+          presentSugars: ["NAG", "FUC", "BMA", "MAN", "GAL"],
+          profile: "Die klassische Referenzstruktur des menschlichen IgG1-Fc-Stamms. Beide schweren Ketten bilden ein symmetrisches Hufeisen. Genau in seinem inneren Hohlraum sitzen zwei komplette, verzweigte N-Glykane an <strong>Asn297</strong> (inklusive blauer GlcNAc, grüner Mannosen, gelber Galactosen und der entscheidenden <strong>roten Kern-Fucose</strong>).",
+          focusPresets: [
+            { label: "Gesamtansicht (Hufeisen-Form)", type: "all" },
+            { label: "Zoom: Asn297 & rote Kern-Fucose (Kette A)", type: "within", chain: "A", resi: 297, dist: 12 },
+            { label: "Zoom: Beide N-Glykane im Hohlraum", type: "glycans" }
+          ],
+          task: "Blende rechts das Protein aus (<em>„Ausgeblendet (Nur Glykane!)“</em>) und wähle bei Glykanen <em>„Kalotten (Volumen)“</em>: Wo sitzen die beiden Zuckerketten relativ zum Antikörper-Hufeisen, und wo genau sitzt das rote Fucose-Dreieck (<code>FUC</code>)?",
+          solution: "Die beiden N-Glykane liegen <strong>im Inneren</strong> des Fc-Hufeisens einander direkt gegenüber und halten die beiden Proteinhälften wie molekulare Abstandshalter offen. Die rote Kern-Fucose (<code>FUC</code>) sitzt direkt am allerersten blauen GlcNAc (<code>NAG</code>), unmittelbar neben dem orangefarbenen Anker-Asparagin <code>Asn297</code> – genau dort stört sie später die Bindung der Killerzelle!",
+          deepText: "Warum sieht man in <code>3AVE</code> fast das ganze N-Glykan (sogar Galactose!), während viele andere Kristallstrukturen nach dem ersten <code>NAG</code> abbrechen? Weil die beiden Fc-Glykane im inneren Hohlraum des Antikörpers geschützt liegen und über schwache Wechselwirkungen stabilisiert werden – ihre thermische Bewegung (<strong>B-Faktor</strong>) ist dadurch deutlich geringer als bei frei schwingenden Oberflächenglykanen."
+        },
+
+        "3AY4": {
+          id: "3AY4",
+          shortTitle: "Afucosyliertes IgG1-Fc + FcγRIIIa",
+          subtitle: "NK-Zell-Rezeptor greift direkt ins Glykan!",
+          method: "Röntgenkristallographie · 2,20 Å",
+          largeHint: false,
+          url: "https://www.rcsb.org/structure/3AY4",
+          chains: [
+            { id: "A", label: "Afucosyliertes IgG1-Fc (Kette A)", color: "#64748b" },
+            { id: "B", label: "Afucosyliertes IgG1-Fc (Kette B)", color: "#cbd5e1" },
+            { id: "C", label: "NK-Zell-Rezeptor FcγRIIIa (Kette C)", color: "#14b8a6" }
+          ],
+          anchors: [
+            { chain: "A", resi: 297, label: "Fc Asn297 (A)" },
+            { chain: "B", resi: 297, label: "Fc Asn297 (B)" },
+            { chain: "C", resi: 162, label: "FcγRIIIa Asn162" },
+            { chain: "C", resi: 45, label: "FcγRIIIa Asn45" }
+          ],
+          presentSugars: ["NAG", "BMA", "MAN", "GAL", "FUC"],
+          profile: "Der direkte strukturelle Beweis für das Glyko-Engineering aus Modul 3: Der türkisfarbene NK-Zell-Rezeptor <strong>FcγRIIIa (Kette C)</strong> dockt an ein <strong>afucosyliertes IgG1-Fc</strong> (ohne Fucose an Asn297) an. Weil der Rezeptor an <strong>Asn162</strong> selbst ein N-Glykan trägt, entsteht ohne die störende Fucose eine einzigartige <em>Glykan-Glykan-Brücke</em>!",
+          focusPresets: [
+            { label: "Gesamtkomplex (Fc + NK-Rezeptor)", type: "all" },
+            { label: "Zoom: Glykan-Glykan-Brücke (Fc Asn297 ↔ FcγRIIIa Asn162)", type: "pair", targets: [{ chain: "A", resi: 297, dist: 10 }, { chain: "C", resi: 162, dist: 10 }] }
+          ],
+          task: "Klicke auf den Fokus-Button <em>„Zoom: Glykan-Glykan-Brücke“</em> und schalte auf <em>„Kugel-Stab“</em> oder <em>„CPK-Elemente“</em>. Suche nach roter Kern-Fucose am Antikörper-Glykan (<code>Asn297</code>) und beobachte den Abstand zum Rezeptor-Glykan (<code>Asn162</code>).",
+          solution: "Am Fc-Glykan (<code>Asn297</code>) fehlt die rote Kern-Fucose komplett! Dadurch können sich das N-Glykan des Antikörpers und das N-Glykan des NK-Zell-Rezeptors (<code>Asn162</code>) bis auf Wasserstoffbrücken-Abstand annähern. Im CPK-Modus erkennt man die vielen roten Sauerstoffatome (OH-Gruppen), die diese stabilen H-Brücken ausbilden und die Affinität ~50-fach steigern!",
+          deepText: "Strukturbiologische Pointe: Eine Kern-Fucose an <code>Asn297</code> würde sterisch direkt mit dem ersten <code>NAG</code>-Ring des <code>Asn162</code>-Glykans am FcγRIIIa-Rezeptor zusammenstoßen. Genau diese 2,2-Å-Struktur (Ferrara et al., <em>PNAS</em> 2011) erklärte molekular, warum afucosylierte Antikörper wie <em>Obinutuzumab</em> Tumorzellen so viel wirksamer bekämpfen."
+        },
+
+        "6M0J": {
+          id: "6M0J",
+          shortTitle: "SARS-CoV-2 RBD + humanes ACE2",
+          subtitle: "Glykanfreie Andockfläche vs. geschütztes Asn343",
+          method: "Röntgenkristallographie · 2,45 Å",
+          largeHint: false,
+          url: "https://www.rcsb.org/structure/6M0J",
+          chains: [
+            { id: "A", label: "Humaner ACE2-Rezeptor (Kette A)", color: "#64748b" },
+            { id: "E", label: "Virale Spike-RBD (Kette E)", color: "#f43f5e" }
+          ],
+          anchors: [
+            { chain: "E", resi: 343, label: "RBD Asn343 (Virus)" },
+            { chain: "A", resi: 53, label: "ACE2 Asn53" },
+            { chain: "A", resi: 90, label: "ACE2 Asn90" },
+            { chain: "A", resi: 322, label: "ACE2 Asn322" },
+            { chain: "A", resi: 546, label: "ACE2 Asn546" }
+          ],
+          presentSugars: ["NAG"],
+          profile: "Die korallenrote <strong>Rezeptorbindedomäne (RBD, Kette E)</strong> des SARS-CoV-2 Spike-Proteins greift wie ein Schlüssel in das Schloss des menschlichen <strong>ACE2-Rezeptors (Kette A)</strong>. Beide Partner sind selbst glykosyliert – aber an ganz gezielten Stellen.",
+          focusPresets: [
+            { label: "Komplex RBD + ACE2", type: "all" },
+            { label: "Zoom: Virales Glykan an Asn343", type: "within", chain: "E", resi: 343, dist: 12 },
+            { label: "Zoom: Bindungsfläche (glykanfrei!)", type: "resrange", chain: "E", start: 475, end: 505 }
+          ],
+          task: "Klicke auf <em>„Zoom: Bindungsfläche (glykanfrei!)“</em> und vergleiche sie mit dem Fokus auf <em>„Virales Glykan an Asn343“</em>. Warum darf direkt auf der Kontaktfläche zwischen Virus-RBD (rot) und ACE2 (grau) kein großes Glykan sitzen?",
+          solution: "Würde ein sperriges Glykan direkt auf der Kontaktfläche sitzen, würde es durch <strong>sterische Hinderung</strong> das passgenaue Andocken an den menschlichen ACE2-Rezeptor blockieren – das Virus könnte die Zelle nicht mehr infizieren! Deshalb bleibt die Bindungsfläche frei, während die Flanke an <code>Asn343</code> durch ein konserviertes N-Glykan geschützt wird.",
+          deepText: "Beachte, dass an den 5 Glykosylierungsstellen von <code>6M0J</code> im Kristall jeweils nur die innersten <code>NAG</code>-Stammbausteine sichtbar sind. In lebenden Zellen sitzen dort volle, verzweigte Oligosaccharide – ihre äußeren Äste schwingen in Lösung so rasch („molekulare Scheibenwischer“), dass ihre Elektronendichte im Röntgenexperiment verschwimmt."
+        },
+
+        "6VXX": {
+          id: "6VXX",
+          shortTitle: "SARS-CoV-2 Spike-Trimer (Schild)",
+          subtitle: "Cryo-EM-Gesamtstruktur mit >30 Glykanen",
+          method: "Cryo-EM · 2,80 Å",
+          largeHint: true,
+          url: "https://www.rcsb.org/structure/6VXX",
+          chains: [
+            { id: "A", label: "Spike-Monomer A", color: "#64748b" },
+            { id: "B", label: "Spike-Monomer B", color: "#94a3b8" },
+            { id: "C", label: "Spike-Monomer C", color: "#cbd5e1" }
+          ],
+          anchors: [
+            { chain: "A", resi: 165, label: "Asn165 (A)" },
+            { chain: "A", resi: 234, label: "Asn234 (A)" },
+            { chain: "A", resi: 343, label: "Asn343 (A)" },
+            { chain: "A", resi: 616, label: "Asn616 (A)" },
+            { chain: "A", resi: 709, label: "Asn709 (A)" },
+            { chain: "B", resi: 165, label: false },
+            { chain: "B", resi: 234, label: false },
+            { chain: "B", resi: 343, label: false },
+            { chain: "C", resi: 165, label: false },
+            { chain: "C", resi: 234, label: false },
+            { chain: "C", resi: 343, label: false }
+          ],
+          presentSugars: ["NAG"],
+          profile: "Das komplette trimere <strong>SARS-CoV-2 Spike-Glykoprotein</strong> (drei identische Untereinheiten A, B, C) im geschlossenen Zustand. Die Außenseite ist ringsum mit über 30 experimentell aufgelösten <code>NAG</code>-Stämmen übersät – den Wurzeln des dichten viralen Glykan-Schilds!",
+          focusPresets: [
+            { label: "Seitenansicht (Trimer)", type: "all" },
+            { label: "Draufsicht (Glykan-Schild)", type: "topdown" }
+          ],
+          task: "Wähle <em>„Draufsicht (Glykan-Schild)“</em>, schalte die Glykane auf <em>„Kalotten (Volumen)“</em> und blende kurz das Protein aus (<em>„Ausgeblendet (Nur Glykane!)“</em>). Was fällt dir an der räumlichen Verteilung der blauen Zucker-Wurzeln auf?",
+          solution: "Die Glykane bilden eine <strong>3-fach symmetrische Schutzhülle</strong> rund um das gesamte Spike-Trimer – besonders dicht an den Flanken und am Stiel! Stellt man sich auf jedem sichtbaren blauen <code>NAG</code>-Stumpf noch einen 5–10 Zucker langen, beweglichen Baum vor, wird sofort klar, warum rund 40 % der Virusoberfläche für Antikörper unerreichbar sind.",
+          deepText: "<strong>Warum sehen wir in <code>6VXX</code> fast nur blaue <code>NAG</code>-Bausteine?</strong> Bei der Cryo-EM werden hunderttausende Molekülbilder gemittelt. Die starren Proteinketten und der allererste kovalent gebundene <code>NAG</code>-Ring liegen immer am selben Ort und erscheinen gestochen scharf. Die langen, flexiblen Zuckeräste außen bewegen sich dagegen in jede Richtung („molekulare Scheibenwischer“) und mitteln sich heraus – erst Moleküldynamik-Simulationen machen den vollständigen Zucker-Mantel sichtbar."
+        }
+      }
     };
 
     /* ========================================================================
@@ -2582,7 +3308,22 @@
       // Modul 4 Diagnose
       diagSolved: {}, // { diag1: true/false }
       diagSelected: {}, // { diag1: optionIndex }
-      diagHintStep: { diag1: 0, diag2: 0, diag3: 0 }
+      diagHintStep: { diag1: 0, diag2: 0, diag3: 0 },
+
+      // Modul 5: 3D-Strukturlabor
+      v3d: {
+        pdbId: "3AVE",
+        sugarColorMode: "snfg", // "snfg" | "cpk"
+        glycanStyle: "sphere",  // "sphere" | "stick" | "ballstick"
+        proteinStyle: "cartoon", // "cartoon" | "surface" | "hidden"
+        showAnchors: true,
+        showLabels: true,
+        canvasHeight: 560,
+        spin: false,
+        darkBg: false,
+        initialized: false,
+        structuresVisited: new Set()
+      }
     };
 
     /* ========================================================================
@@ -3498,6 +4239,21 @@
 
       document.getElementById("labBasisExplanation").textContent = view.explain;
       document.getElementById("labDeepBox").innerHTML = c.deepHtml;
+
+      // Optionaler 3D-Sprungbutton für IgG1 (3AVE/3AY4) und Spike (6VXX/6M0J)
+      const jumpWrap = document.getElementById("lab3dJumpWrap");
+      if (c.jump3d) {
+        jumpWrap.innerHTML = `
+          <button type="button" class="btn-jump-3d" id="btnJumpTo3d">
+            ${c.jump3d.label}
+          </button>
+        `;
+        document.getElementById("btnJumpTo3d").addEventListener("click", () => {
+          jumpTo3DStructure(c.jump3d.pdbId);
+        });
+      } else {
+        jumpWrap.innerHTML = "";
+      }
     }
 
     /* ========================================================================
@@ -3668,8 +4424,9 @@
       const mod2Done = state.aboVisited.size >= 2 || state.transfusionTested;
       const mod3Done = state.casesToggled.size >= 2;
       const mod4Done = Object.values(state.diagSolved).filter(Boolean).length === GLYKO_DATA.diagnosisCases.length;
+      const mod5Done = state.v3d.structuresVisited.size >= 1;
 
-      const flags = { mod1: mod1Done, mod2: mod2Done, mod3: mod3Done, mod4: mod4Done };
+      const flags = { mod1: mod1Done, mod2: mod2Done, mod3: mod3Done, mod4: mod4Done, mod5: mod5Done };
       let count = 0;
       Object.entries(flags).forEach(([k, done]) => {
         const tab = document.getElementById(`tab-${k}`);
@@ -3677,8 +4434,8 @@
         if (done) count++;
       });
 
-      document.getElementById("progressFill").style.width = `${(count / 4) * 100}%`;
-      document.getElementById("progressLabel").textContent = `${count} / 4 Module erkundet`;
+      document.getElementById("progressFill").style.width = `${(count / 5) * 100}%`;
+      document.getElementById("progressLabel").textContent = `${count} / 5 Module erkundet`;
     }
 
     function switchTab(tabId) {
@@ -3690,6 +4447,551 @@
       });
       document.querySelectorAll(".module-panel").forEach(panel => {
         panel.classList.toggle("active", panel.id === `panel-${tabId}`);
+      });
+
+      // Modul 5: 3D-Viewer erst bei Bedarf (lazy) initialisieren oder sauber resizen
+      if (tabId === "mod5") {
+        requestAnimationFrame(() => {
+          ensure3DLabReady();
+        });
+      }
+    }
+
+    /* ========================================================================
+       9B. MODUL 5: INTERAKTIVES 3D-STRUKTURLABOR (3Dmol.js & RCSB PDB)
+       ======================================================================== */
+    let mol3dViewer = null;
+    let mol3dLoadPromise = null;
+    const pdbCache = {};
+    let currentLoadedPdbId = null;
+
+    // 3Dmol.js lazy laden mit automatischem CDN-Fallback (Module 1–4 bleiben 100 % offline-fähig)
+    function load3DmolLibrary() {
+      if (window.$3Dmol) return Promise.resolve(window.$3Dmol);
+      if (mol3dLoadPromise) return mol3dLoadPromise;
+
+      const loadScript = (src) => new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = () => (window.$3Dmol ? resolve(window.$3Dmol) : reject(new Error("3Dmol global fehlt")));
+        s.onerror = () => reject(new Error("Script konnte nicht geladen werden: " + src));
+        document.head.appendChild(s);
+      });
+
+      mol3dLoadPromise = loadScript("https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.4.2/3Dmol-min.js")
+        .catch(() => loadScript("https://3Dmol.org/build/3Dmol-min.js"))
+        .catch((err) => {
+          mol3dLoadPromise = null;
+          throw err;
+        });
+
+      return mol3dLoadPromise;
+    }
+
+    function set3DOverlay(visible, text = "", showSpinner = true, showRetry = false) {
+      const overlay = document.getElementById("viewer3dOverlay");
+      const spinner = document.getElementById("viewer3dSpinner");
+      const label = document.getElementById("viewer3dOverlayText");
+      const retry = document.getElementById("btn3dRetry");
+      if (!overlay) return;
+      overlay.classList.toggle("visible", visible);
+      spinner.style.display = showSpinner ? "block" : "none";
+      label.innerHTML = text;
+      retry.style.display = showRetry ? "inline-flex" : "none";
+    }
+
+    function renderPdbSelector() {
+      const grid = document.getElementById("pdbSelectorGrid");
+      if (!grid) return;
+      grid.innerHTML = Object.values(GLYKO_DATA.pdbStructures).map(st => `
+        <button type="button" class="pdb-card-btn ${state.v3d.pdbId === st.id ? "active" : ""}" data-pdb="${st.id}">
+          <div class="pdb-code-row">
+            <span class="pdb-code-pill">${st.id}</span>
+            <span class="pdb-res-tag">${st.method.split("·")[1] ? st.method.split("·")[1].trim() : ""}</span>
+          </div>
+          <span class="pdb-card-title">${st.shortTitle}</span>
+          <span class="pdb-card-sub">${st.subtitle}</span>
+          ${st.largeHint ? `<span class="pdb-size-warn">⏳ Große Struktur (~2–3 s)</span>` : ""}
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".pdb-card-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.pdb;
+          state.v3d.pdbId = targetId;
+          renderPdbSelector();
+          renderPdbMetaPanels();
+          loadAndDisplayPdb(targetId);
+        });
+      });
+    }
+
+    function renderPdbMetaPanels() {
+      const meta = GLYKO_DATA.pdbStructures[state.v3d.pdbId];
+      if (!meta) return;
+
+      // 1. Fokus-Buttons
+      const focusBar = document.getElementById("pdbFocusBar");
+      focusBar.innerHTML = `<span style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">Kamera-Fokus:</span>` +
+        meta.focusPresets.map((p, idx) => `
+          <button type="button" class="focus-btn" data-focus-idx="${idx}">🔍 ${p.label}</button>
+        `).join("");
+
+      focusBar.querySelectorAll(".focus-btn").forEach(btn => {
+        btn.addEventListener("click", () => applyFocusPreset(Number(btn.dataset.focusIdx)));
+      });
+
+      // 2. Farblegende (SNFG-Zucker oder CPK + Proteinketten)
+      const legendGrid = document.getElementById("pdbLegendGrid");
+      const sugarItems = state.v3d.sugarColorMode === "snfg"
+        ? meta.presentSugars.map(code => {
+            const info = GLYKO_DATA.snfg3dColors[code];
+            return `
+              <div class="legend-item">
+                <span class="legend-dot" style="background:${info.color};"></span>
+                <span><strong>${code}</strong> (${info.name.split("(")[0].trim()})</span>
+              </div>
+            `;
+          })
+        : [
+            { c: "#909090", t: "<strong>C</strong> Kohlenstoff (grau)" },
+            { c: "#ff0d0d", t: "<strong>O</strong> Sauerstoff / –OH (rot)" },
+            { c: "#3050f8", t: "<strong>N</strong> Stickstoff (blau)" }
+          ].map(x => `
+            <div class="legend-item">
+              <span class="legend-dot" style="background:${x.c};"></span>
+              <span>${x.t}</span>
+            </div>
+          `);
+
+      const chainItems = meta.chains.map(ch => `
+        <div class="legend-item">
+          <span class="legend-dot" style="background:${ch.color};"></span>
+          <span>${ch.label}</span>
+        </div>
+      `);
+
+      const anchorItem = `
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#f97316;"></span>
+          <span><strong>Asn</strong> Anker-Aminosäure</span>
+        </div>
+      `;
+
+      legendGrid.innerHTML = sugarItems.join("") + chainItems.join("") + anchorItem;
+
+      // 3. Struktur-Steckbrief
+      document.getElementById("pdbProfileBox").innerHTML = `
+        <h4>Struktur-Steckbrief (${meta.id})</h4>
+        <div style="font-size:0.82rem; font-weight:700; color:var(--accent); margin-bottom:6px;">${meta.method}</div>
+        <p style="margin:0 0 10px; font-size:0.88rem; color:var(--text-main);">${meta.profile}</p>
+        <a href="${meta.url}" target="_blank" rel="noopener noreferrer" style="font-size:0.86rem; font-weight:700;">
+          🔗 Original-Eintrag in der RCSB PDB (${meta.id}) öffnen ↗
+        </a>
+      `;
+
+      // 4. Entdeckungsaufgabe mit aufklappbarer Lösung
+      document.getElementById("pdbDiscoveryBox").innerHTML = `
+        <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; color:var(--accent); margin-bottom:4px;">
+          🧭 3D-Beobachtungsauftrag (${meta.id})
+        </div>
+        <p style="margin:0; font-size:0.91rem; color:var(--text-main);">${meta.task}</p>
+        <details>
+          <summary>Auflösung &amp; biochemische Erklärung aufklappen</summary>
+          <p style="margin:8px 0 0; font-size:0.89rem; color:var(--text-muted);">${meta.solution}</p>
+        </details>
+      `;
+
+      // 5. Vertiefungsbox (Flexibilität / B-Faktor)
+      document.getElementById("pdbDeepBox").innerHTML = `
+        <div class="deep-label">Vertiefung · Strukturbiologie &amp; Glykan-Flexibilität (WPG / Matura)</div>
+        <div>${meta.deepText}</div>
+      `;
+    }
+
+    async function ensure3DLabReady() {
+      renderPdbSelector();
+      renderPdbMetaPanels();
+
+      if (mol3dViewer && currentLoadedPdbId === state.v3d.pdbId) {
+        mol3dViewer.resize();
+        mol3dViewer.render();
+        return;
+      }
+
+      try {
+        set3DOverlay(true, "Lade 3Dmol.js-Engine …", true, false);
+        const $3Dmol = await load3DmolLibrary();
+
+        const canvasEl = document.getElementById("viewer3dCanvas");
+        if (!mol3dViewer) {
+          mol3dViewer = $3Dmol.createViewer(canvasEl, {
+            backgroundColor: state.v3d.darkBg ? "#0f172a" : "#f8fafc"
+          });
+          state.v3d.initialized = true;
+        }
+        mol3dViewer.resize();
+        await loadAndDisplayPdb(state.v3d.pdbId);
+      } catch (err) {
+        console.error("3Dmol.js Ladefehler:", err);
+        set3DOverlay(
+          true,
+          "<strong>Offline oder CDN nicht erreichbar:</strong><br>Für das 3D-Strukturlabor wird eine aktive Internetverbindung benötigt (3Dmol.js &amp; RCSB PDB). Die Module 1–4 funktionieren weiterhin vollständig offline!",
+          false,
+          true
+        );
+      }
+    }
+
+    async function loadAndDisplayPdb(pdbId) {
+      if (!mol3dViewer) {
+        await ensure3DLabReady();
+        return;
+      }
+      const meta = GLYKO_DATA.pdbStructures[pdbId];
+      if (!meta) return;
+
+      try {
+        let pdbText = pdbCache[pdbId];
+        if (!pdbText) {
+          set3DOverlay(
+            true,
+            `Lade reale 3D-Struktur <strong>${pdbId}</strong> (${meta.shortTitle}) von der RCSB PDB …${meta.largeHint ? "<br><span style='font-size:0.84rem; font-weight:500;'>Große Cryo-EM-Struktur – bitte 2–3 Sekunden Geduld.</span>" : ""}`,
+            true,
+            false
+          );
+          const resp = await fetch(`https://files.rcsb.org/download/${pdbId}.pdb`);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          pdbText = await resp.text();
+          pdbCache[pdbId] = pdbText;
+        } else {
+          set3DOverlay(true, `Rendere <strong>${pdbId}</strong> …`, true, false);
+        }
+
+        mol3dViewer.clear();
+        mol3dViewer.addModel(pdbText, "pdb");
+        currentLoadedPdbId = pdbId;
+        state.v3d.structuresVisited.add(pdbId);
+
+        apply3DStyles();
+        mol3dViewer.resize();
+        mol3dViewer.zoomTo();
+        mol3dViewer.render();
+        set3DOverlay(false);
+
+        document.getElementById("atomInspectorBar").innerHTML = `
+          <span>✅ <strong>${pdbId} geladen!</strong> Ziehe zum Drehen oder klicke direkt auf ein Zucker- oder Proteinatom für Details.</span>
+        `;
+        updateProgress();
+      } catch (err) {
+        console.error(`PDB-Ladefehler (${pdbId}):`, err);
+        set3DOverlay(
+          true,
+          `<strong>Struktur ${pdbId} konnte nicht geladen werden.</strong><br>Bitte prüfe deine Internetverbindung zur RCSB PDB (<code>files.rcsb.org</code>) und versuche es erneut.`,
+          false,
+          true
+        );
+      }
+    }
+
+    function apply3DStyles() {
+      if (!mol3dViewer || !currentLoadedPdbId) return;
+      const meta = GLYKO_DATA.pdbStructures[currentLoadedPdbId];
+      if (!meta) return;
+
+      mol3dViewer.setBackgroundColor(state.v3d.darkBg ? "#0f172a" : "#f8fafc");
+      mol3dViewer.removeAllSurfaces();
+      mol3dViewer.removeAllLabels();
+      // Alles zunächst ausblenden (blendet auch Wasser HOH & irrelevante Liganden sauber aus)
+      mol3dViewer.setStyle({}, {});
+
+      // 1. Protein-Ketten rendern
+      if (state.v3d.proteinStyle !== "hidden") {
+        meta.chains.forEach(ch => {
+          mol3dViewer.setStyle(
+            { chain: ch.id, hetflag: false },
+            { cartoon: { color: ch.color, thickness: 0.4 } }
+          );
+
+          if (state.v3d.proteinStyle === "surface") {
+            mol3dViewer.addSurface(
+              window.$3Dmol.SurfaceType.VDW,
+              { opacity: 0.35, color: ch.color },
+              { chain: ch.id, hetflag: false }
+            );
+          }
+        });
+
+        // Katalytisches Zink-Ion bei 6M0J (ACE2) dezent hervorheben
+        if (meta.id === "6M0J") {
+          mol3dViewer.setStyle({ resn: "ZN" }, { sphere: { color: "#6366f1", scale: 0.65 } });
+        }
+      }
+
+      // 2. Glykan-Bausteine (SNFG-Farben oder CPK-Elementfarben)
+      const glycanCodes = Object.keys(GLYKO_DATA.snfg3dColors);
+      glycanCodes.forEach(code => {
+        const snfgColor = GLYKO_DATA.snfg3dColors[code].color;
+        const colorSpec = state.v3d.sugarColorMode === "snfg"
+          ? { color: snfgColor }
+          : { colorscheme: "Jmol" };
+
+        let styleObj = {};
+        if (state.v3d.glycanStyle === "sphere") {
+          styleObj = { sphere: { ...colorSpec, scale: 0.92 } };
+        } else if (state.v3d.glycanStyle === "stick") {
+          styleObj = { stick: { ...colorSpec, radius: 0.24 } };
+        } else {
+          styleObj = {
+            stick: { ...colorSpec, radius: 0.19 },
+            sphere: { ...colorSpec, scale: 0.32 }
+          };
+        }
+        mol3dViewer.setStyle({ resn: code }, styleObj);
+      });
+
+      // 3. Anker-Asparagine (Asn) als kräftige orangefarbene Stäbchen + optionale 3D-Labels
+      if (state.v3d.showAnchors) {
+        meta.anchors.forEach(a => {
+          const anchorSel = { chain: a.chain, resi: a.resi, hetflag: false };
+          mol3dViewer.addStyle(anchorSel, { stick: { color: "#f97316", radius: 0.28 } });
+
+          if (state.v3d.showLabels && a.label) {
+            const labelSel = { chain: a.chain, resi: a.resi, atom: "ND2", hetflag: false };
+            const atoms = mol3dViewer.selectedAtoms(labelSel);
+            const fallbackAtoms = atoms.length ? atoms : mol3dViewer.selectedAtoms(anchorSel);
+            if (fallbackAtoms.length) {
+              mol3dViewer.addLabel(a.label, {
+                position: { x: fallbackAtoms[0].x, y: fallbackAtoms[0].y, z: fallbackAtoms[0].z },
+                backgroundColor: "#ea580c",
+                backgroundOpacity: 0.88,
+                fontColor: "#ffffff",
+                fontSize: 11,
+                borderRadius: 6
+              });
+            }
+          }
+        });
+      }
+
+      // 4. Interaktiver Atom-Inspektor
+      mol3dViewer.setClickable({}, true, (atom) => {
+        if (!atom) return;
+        inspect3DAtom(atom);
+      });
+
+      // 5. Auto-Spin anwenden
+      mol3dViewer.spin(state.v3d.spin ? "y" : false, 0.55);
+      mol3dViewer.render();
+    }
+
+    function applyFocusPreset(idx) {
+      if (!mol3dViewer || !currentLoadedPdbId) return;
+      const meta = GLYKO_DATA.pdbStructures[currentLoadedPdbId];
+      const preset = meta && meta.focusPresets[idx];
+      if (!preset) return;
+
+      if (preset.type === "all") {
+        mol3dViewer.zoomTo({}, 550);
+      } else if (preset.type === "topdown") {
+        mol3dViewer.zoomTo({}, 300);
+        setTimeout(() => {
+          if (mol3dViewer) {
+            mol3dViewer.rotate(90, "x", 550);
+            mol3dViewer.render();
+          }
+        }, 320);
+      } else if (preset.type === "glycans") {
+        mol3dViewer.zoomTo({ resn: Object.keys(GLYKO_DATA.snfg3dColors) }, 600);
+      } else if (preset.type === "within") {
+        mol3dViewer.zoomTo({
+          within: { distance: preset.dist || 11, sel: { chain: preset.chain, resi: preset.resi } }
+        }, 600);
+      } else if (preset.type === "pair") {
+        // Wähle alle Atome in der Nähe beider Ziel-Asparagine über Bounding-Selection
+        const resiListA = mol3dViewer.selectedAtoms({
+          within: { distance: preset.targets[0].dist, sel: { chain: preset.targets[0].chain, resi: preset.targets[0].resi } }
+        });
+        const resiListB = mol3dViewer.selectedAtoms({
+          within: { distance: preset.targets[1].dist, sel: { chain: preset.targets[1].chain, resi: preset.targets[1].resi } }
+        });
+        const serials = [...resiListA, ...resiListB].map(a => a.serial);
+        if (serials.length) {
+          mol3dViewer.zoomTo({ serial: serials }, 650);
+        } else {
+          mol3dViewer.zoomTo({}, 550);
+        }
+      } else if (preset.type === "resrange") {
+        const range = [];
+        for (let r = preset.start; r <= preset.end; r++) range.push(r);
+        mol3dViewer.zoomTo({ chain: preset.chain, resi: range }, 600);
+      }
+      mol3dViewer.render();
+    }
+
+    function inspect3DAtom(atom) {
+      const bar = document.getElementById("atomInspectorBar");
+      const resn = (atom.resn || "").toUpperCase();
+      const meta = GLYKO_DATA.pdbStructures[currentLoadedPdbId];
+      const sugarInfo = GLYKO_DATA.snfg3dColors[resn];
+
+      const elemNames = {
+        C: "Kohlenstoff (C)", O: "Sauerstoff (O)", N: "Stickstoff (N)",
+        S: "Schwefel (S)", ZN: "Zink-Ion (Zn²⁺)", P: "Phosphor (P)"
+      };
+      const elemText = elemNames[atom.elem] || atom.elem;
+
+      if (sugarInfo) {
+        bar.innerHTML = `
+          <span class="legend-dot" style="background:${sugarInfo.color}; width:18px; height:18px;"></span>
+          <span>
+            <strong>${resn} → ${sugarInfo.name}</strong> (${sugarInfo.snfg}) ·
+            Element: <strong>${elemText}</strong> · Kette ${atom.chain}, Pos. ${atom.resi} —
+            <em>${sugarInfo.note}</em>
+          </span>
+        `;
+        return;
+      }
+
+      const isAnchor = meta && meta.anchors.some(a => a.chain === atom.chain && a.resi === atom.resi);
+      if (resn === "ASN" && isAnchor) {
+        bar.innerHTML = `
+          <span class="legend-dot" style="background:#f97316; width:18px; height:18px;"></span>
+          <span>
+            <strong>ASN ${atom.resi} (Kette ${atom.chain}) → Asparagin-Anker der N-Glykosylierung!</strong> ·
+            Element: <strong>${elemText}</strong> (${atom.atom}) — kovalente Bindungsstelle des N-Glykans.
+          </span>
+        `;
+        return;
+      }
+
+      if (resn === "ZN") {
+        bar.innerHTML = `
+          <span class="legend-dot" style="background:#6366f1; width:18px; height:18px;"></span>
+          <span>
+            <strong>ZN (Kette ${atom.chain}) → Katalytisches Zink-Ion (Zn²⁺)</strong> im aktiven Zentrum der Metalloprotease ACE2.
+          </span>
+        `;
+        return;
+      }
+
+      bar.innerHTML = `
+        <span class="legend-dot" style="background:#64748b; width:16px; height:16px;"></span>
+        <span>
+          <strong>Protein-Aminosäure ${resn} ${atom.resi}</strong> (Kette ${atom.chain}) ·
+          Atom: <strong>${atom.atom}</strong> · Element: <strong>${elemText}</strong>.
+        </span>
+      `;
+    }
+
+    function jumpTo3DStructure(pdbId) {
+      state.v3d.pdbId = pdbId;
+      switchTab("mod5");
+      renderPdbSelector();
+      renderPdbMetaPanels();
+      // Falls Viewer bereits bereit ist, direkt Struktur laden
+      if (mol3dViewer) {
+        loadAndDisplayPdb(pdbId);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function wire3DLabControls() {
+      // Zucker-Farbmodus (SNFG vs CPK)
+      document.querySelectorAll("#ctrlSugarColor .radio-pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.v3d.sugarColorMode = btn.dataset.val;
+          document.querySelectorAll("#ctrlSugarColor .radio-pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+          renderPdbMetaPanels();
+          apply3DStyles();
+        });
+      });
+
+      // Glykan-Darstellung (Kalotten / Stäbchen / Kugel-Stab)
+      document.querySelectorAll("#ctrlGlycanStyle .radio-pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.v3d.glycanStyle = btn.dataset.val;
+          document.querySelectorAll("#ctrlGlycanStyle .radio-pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+          apply3DStyles();
+        });
+      });
+
+      // Protein-Darstellung (Cartoon / Oberfläche / Ausgeblendet)
+      document.querySelectorAll("#ctrlProteinStyle .radio-pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.v3d.proteinStyle = btn.dataset.val;
+          document.querySelectorAll("#ctrlProteinStyle .radio-pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+          apply3DStyles();
+        });
+      });
+
+      // Anker-Asn & 3D-Labels
+      document.getElementById("chk3dAnchors").addEventListener("change", (e) => {
+        state.v3d.showAnchors = e.target.checked;
+        apply3DStyles();
+      });
+      document.getElementById("chk3dLabels").addEventListener("change", (e) => {
+        state.v3d.showLabels = e.target.checked;
+        apply3DStyles();
+      });
+
+      // 3-stufige Canvas-Größe (420 / 560 / 720px)
+      document.querySelectorAll("#sizeSegBtns .mini-seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const h = Number(btn.dataset.height);
+          state.v3d.canvasHeight = h;
+          document.querySelectorAll("#sizeSegBtns .mini-seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+          document.getElementById("viewer3dStage").style.height = h + "px";
+          if (mol3dViewer) {
+            setTimeout(() => {
+              mol3dViewer.resize();
+              mol3dViewer.render();
+            }, 270);
+          }
+        });
+      });
+
+      // Auto-Spin
+      document.getElementById("btn3dSpin").addEventListener("click", (e) => {
+        state.v3d.spin = !state.v3d.spin;
+        e.currentTarget.classList.toggle("active", state.v3d.spin);
+        e.currentTarget.setAttribute("aria-pressed", state.v3d.spin ? "true" : "false");
+        if (mol3dViewer) mol3dViewer.spin(state.v3d.spin ? "y" : false, 0.55);
+      });
+
+      // Hintergrund Hell/Dunkel
+      document.getElementById("btn3dBg").addEventListener("click", (e) => {
+        state.v3d.darkBg = !state.v3d.darkBg;
+        e.currentTarget.classList.toggle("active", state.v3d.darkBg);
+        e.currentTarget.setAttribute("aria-pressed", state.v3d.darkBg ? "true" : "false");
+        e.currentTarget.textContent = state.v3d.darkBg ? "☀️ Hell" : "🌙 Dunkel";
+        document.getElementById("viewer3dStage").classList.toggle("bg-dark", state.v3d.darkBg);
+        if (mol3dViewer) {
+          mol3dViewer.setBackgroundColor(state.v3d.darkBg ? "#0f172a" : "#f8fafc");
+          mol3dViewer.render();
+        }
+      });
+
+      // Kamera-Reset
+      document.getElementById("btn3dReset").addEventListener("click", () => {
+        if (mol3dViewer) {
+          mol3dViewer.zoomTo({}, 500);
+          mol3dViewer.render();
+        }
+      });
+
+      // Retry bei Offline-Fehler
+      document.getElementById("btn3dRetry").addEventListener("click", () => {
+        ensure3DLabReady();
+      });
+
+      // Sauberes Resize bei Fenstergrößenänderung
+      window.addEventListener("resize", () => {
+        if (state.activeTab === "mod5" && mol3dViewer) {
+          mol3dViewer.resize();
+          mol3dViewer.render();
+        }
       });
     }
 
@@ -3777,6 +5079,10 @@
 
         renderDiagnosisCases();
         updateQuizScore();
+
+        renderPdbSelector();
+        renderPdbMetaPanels();
+        wire3DLabControls();
 
         renderGlossary();
         renderSources();

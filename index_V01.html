@@ -1,0 +1,3899 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLYKO-LAB – Der Zucker-Code der Proteine (AHS SEK 2)</title>
+  <style>
+    /* ==========================================================================
+       DESIGN-TOKENS & BASIS-STYLING (100 % eigenständig, kein CDN erforderlich)
+       ========================================================================== */
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #eef3f9;
+      --bg-hover: #e5eef8;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border: #d8e2ee;
+      --border-strong: #b8c7db;
+
+      /* Akzentfarben */
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+
+      /* Vertiefungs-Farbschema (WPG / Matura) */
+      --deep-bg: #f5f3ff;
+      --deep-border: #c4b5fd;
+      --deep-accent: #5b21b6;
+      --deep-badge: #ede9fe;
+
+      /* Statusfarben */
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --ok-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --err-text: #991b1b;
+
+      /* SNFG Standardfarben */
+      --snfg-glcnac: #0072BC;
+      --snfg-galnac: #FFD400;
+      --snfg-man: #00A651;
+      --snfg-gal: #FFD400;
+      --snfg-fuc: #ED1C24;
+      --snfg-neu5ac: #A54399;
+
+      /* Geometrie & Schatten */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    a:hover {
+      color: var(--primary-hover);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid rgba(29, 78, 216, 0.35);
+      outline-offset: 2px;
+    }
+
+    /* Niveau-Steuerung: Vertiefungsboxen sind im Basis-Modus ausgeblendet */
+    .deep-box {
+      display: none;
+      margin-top: 14px;
+      padding: 13px 15px;
+      background: var(--deep-bg);
+      border: 1px solid var(--deep-border);
+      border-left: 4px solid var(--deep-accent);
+      border-radius: var(--radius-sm);
+      font-size: 0.93rem;
+      color: #2e1065;
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+
+    body.mode-deep .deep-box {
+      display: block;
+    }
+
+    .deep-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--deep-accent);
+      background: var(--deep-badge);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       HEADER & GLOBALE STEUERUNG
+       ========================================================================== */
+    .site-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Segmented Niveau-Umschalter */
+    .level-toggle {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .level-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 7px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .level-btn:hover {
+      color: var(--text-main);
+    }
+
+    .level-btn.active[data-level="basis"] {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .level-btn.active[data-level="deep"] {
+      background: var(--deep-accent);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: 1px solid var(--primary);
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+    }
+
+    /* ==========================================================================
+       HAUPTCONTAINER, FORTSCHRITT & MODUL-TABS
+       ========================================================================== */
+    .main-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 18px 44px;
+    }
+
+    .mode-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-status {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .pill-basis {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .pill-deep {
+      background: var(--deep-badge);
+      color: var(--deep-accent);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 210px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 9px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    /* Modul-Tabbar */
+    .module-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.18s ease;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .tab-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.22);
+    }
+
+    .tab-num {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.8;
+    }
+
+    .tab-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .tab-check {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+      display: none;
+    }
+
+    .tab-btn.done .tab-check {
+      display: inline-block;
+    }
+
+    .tab-btn.active .tab-check {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    /* Modul-Panels */
+    .module-panel {
+      display: none;
+      animation: fadeSlideIn 0.22s ease-out;
+    }
+
+    .module-panel.active {
+      display: block;
+    }
+
+    /* Einklappbare Modul-Hilfebox */
+    .help-accordion {
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .help-accordion summary {
+      list-style: none;
+      padding: 13px 16px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .help-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .help-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .help-chevron {
+      transition: transform 0.2s ease;
+      font-size: 0.9rem;
+    }
+
+    .help-accordion[open] .help-chevron {
+      transform: rotate(180deg);
+    }
+
+    .help-body {
+      padding: 0 16px 16px;
+      border-top: 1px solid #dbeafe;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      padding-top: 14px;
+      font-size: 0.9rem;
+    }
+
+    .help-col h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--primary);
+    }
+
+    .help-col p, .help-col ul {
+      margin: 0;
+      color: var(--text-muted);
+    }
+
+    .help-col ul {
+      padding-left: 18px;
+    }
+
+    .help-col li {
+      margin-bottom: 4px;
+    }
+
+    /* Karten-Layout */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--bg-subtle);
+      padding-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .card-subtitle {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .grid-snfg {
+      display: grid;
+      grid-template-columns: minmax(270px, 0.95fr) minmax(300px, 1.25fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* ==========================================================================
+       MODUL 1: SNFG-GALERIE & SEQUON-SCANNER
+       ========================================================================== */
+    .snfg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .snfg-tile {
+      background: var(--bg-page);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+
+    .snfg-tile:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    .snfg-tile.active {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
+    }
+
+    .snfg-abbr {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--text-main);
+    }
+
+    .snfg-name-small {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .sugar-detail-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .sugar-detail-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .sugar-detail-head h3 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .sugar-formula-tag {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .structure-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .structure-caption {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .key-group-pill {
+      display: inline-block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    /* N- vs O-Glykosylierung Vergleich */
+    .compare-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .mini-info-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .mini-info-card h4 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-n {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .badge-o {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    /* Sequon-Scanner */
+    .seq-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .seq-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .seq-tab-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .seq-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .peptide-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 18px 14px 14px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      justify-content: flex-start;
+    }
+
+    .aa-tile {
+      position: relative;
+      width: 46px;
+      height: 58px;
+      border-radius: 10px;
+      border: 2px solid var(--border-strong);
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      padding: 2px;
+    }
+
+    .aa-tile:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      background: var(--primary-soft);
+    }
+
+    .aa-letter {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .aa-pos {
+      font-size: 0.68rem;
+      color: var(--text-light);
+    }
+
+    .aa-tile.aa-found {
+      background: var(--ok-bg);
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .aa-tile.aa-wrong {
+      background: var(--err-bg);
+      border-color: #ef4444;
+    }
+
+    .aa-tile.aa-warn {
+      background: var(--warn-bg);
+      border-color: #f59e0b;
+    }
+
+    .aa-glycan-tag {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0072BC;
+      color: #ffffff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .feedback-box {
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 0.92rem;
+    }
+
+    .feedback-box.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback-box.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .feedback-box.err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    /* ==========================================================================
+       MODUL 2: AB0-BLUTGRUPPEN
+       ========================================================================== */
+    .abo-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 14px;
+      background: var(--bg-page);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .abo-phenotype-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .abo-btn {
+      min-width: 56px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-main);
+      transition: all 0.16s ease;
+    }
+
+    .abo-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .abo-btn.active {
+      background: #dc2626;
+      border-color: #b91c1c;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+    }
+
+    .enzyme-switches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-pill input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+    }
+
+    .svg-stage {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .plasma-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .transfusion-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .select-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .select-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       MODUL 3: MEDIZINISCHES GLYKO-SCHALTER-LABOR
+       ========================================================================== */
+    .case-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .case-card-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.16s ease;
+    }
+
+    .case-card-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .case-card-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+
+    .case-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    .case-name {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .case-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Prominenter Glyko-Schalter */
+    .switch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+      border: 2px solid #93c5fd;
+      margin-bottom: 16px;
+    }
+
+    .switch-bar.modified {
+      background: linear-gradient(90deg, #fef3c7 0%, #fffbeb 100%);
+      border-color: #f59e0b;
+    }
+
+    .switch-text strong {
+      display: block;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .switch-text span {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .toggle-track {
+      width: 60px;
+      height: 32px;
+      background: #94a3b8;
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 24px;
+      height: 24px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+      background: #d97706;
+    }
+
+    .toggle-switch input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(28px);
+    }
+
+    .toggle-state-text {
+      font-size: 0.88rem;
+      font-weight: 800;
+      min-width: 115px;
+    }
+
+    /* Lab-Visualisierung & Wirkungsanzeige */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.45fr) minmax(260px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .svg-interactive-hint {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sugar-click-banner {
+      margin-top: 10px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 46px;
+    }
+
+    .metric-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .metric-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .metric-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 6px 0 10px;
+    }
+
+    .metric-number {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+      transition: color 0.25s;
+    }
+
+    .metric-unit {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .metric-bar-track {
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .metric-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+
+    .metric-status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    /* SVG-Animationen für Modul 3 */
+    .snfg-clickable {
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .snfg-clickable:hover {
+      filter: drop-shadow(0 0 5px rgba(29, 78, 216, 0.55));
+    }
+
+    .anim-group {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    /* ==========================================================================
+       MODUL 4: BIOTECH-DIAGNOSE (QUIZ / TRANSFER)
+       ========================================================================== */
+    .quiz-score-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      margin-bottom: 18px;
+    }
+
+    .diagnosis-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .diagnosis-card.solved-ok {
+      border-color: #34d399;
+    }
+
+    .diag-case-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .diag-options {
+      display: grid;
+      gap: 9px;
+      margin: 14px 0;
+    }
+
+    .diag-opt-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-page);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.93rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .diag-opt-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .diag-opt-btn.opt-correct {
+      background: var(--ok-bg);
+      border-color: #10b981;
+      color: var(--ok-text);
+      font-weight: 600;
+    }
+
+    .diag-opt-btn.opt-wrong {
+      background: var(--err-bg);
+      border-color: #ef4444;
+      color: var(--err-text);
+    }
+
+    .opt-letter {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .hint-box {
+      margin: 10px 0;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      font-size: 0.89rem;
+    }
+
+    /* ==========================================================================
+       MODALS (DIDAKTIK & GLOSSAR/QUELLEN)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      max-width: 780px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-page);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .modal-close {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      font-size: 1.2rem;
+      line-height: 1;
+      color: var(--text-main);
+    }
+
+    .modal-close:hover {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      font-size: 0.94rem;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-tab-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .modal-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    .glossary-item {
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 9px;
+      background: var(--bg-page);
+    }
+
+    .glossary-term {
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .source-card {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      background: var(--bg-page);
+    }
+
+    .source-cat {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+      padding: 20px 18px;
+      margin-top: 24px;
+    }
+
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE ANPASSUNGEN (TABLET & SMARTPHONE)
+       ========================================================================== */
+    @media (max-width: 920px) {
+      .module-nav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .grid-snfg, .grid-2, .lab-grid, .case-selector, .compare-cards {
+        grid-template-columns: 1fr;
+      }
+      .transfusion-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .header-inner {
+        padding: 10px 12px;
+      }
+      .main-container {
+        padding: 12px 12px 32px;
+      }
+      .module-nav {
+        grid-template-columns: 1fr;
+      }
+      .snfg-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .level-toggle {
+        width: 100%;
+      }
+      .level-btn {
+        flex: 1;
+        text-align: center;
+        font-size: 0.78rem;
+        padding: 7px 6px;
+      }
+      .card {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER MIT TITEL, NIVEAU-UMSCHALTER & MODAL-BUTTONS
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <!-- Kompaktes SNFG-Glykan-Logo -->
+          <svg width="32" height="32" viewBox="0 0 36 36">
+            <line x1="18" y1="30" x2="18" y2="18" stroke="#334155" stroke-width="2.2"/>
+            <line x1="18" y1="18" x2="9" y2="9" stroke="#334155" stroke-width="2.2"/>
+            <line x1="18" y1="18" x2="27" y2="9" stroke="#334155" stroke-width="2.2"/>
+            <rect x="13.5" y="24" width="9" height="9" fill="#0072BC" stroke="#0f172a" stroke-width="1.4"/>
+            <circle cx="18" cy="17" r="5" fill="#00A651" stroke="#0f172a" stroke-width="1.4"/>
+            <circle cx="9" cy="9" r="4.5" fill="#FFD400" stroke="#0f172a" stroke-width="1.4"/>
+            <polygon points="27,3.5 32.5,9 27,14.5 21.5,9" fill="#A54399" stroke="#0f172a" stroke-width="1.4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">GLYKO-LAB</h1>
+          <p class="brand-sub">Biochemische &amp; medizinische Bedeutung von Glykanen auf Proteinen (AHS SEK 2)</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Globaler Niveau-Umschalter -->
+        <div class="level-toggle" role="group" aria-label="Niveaustufe wählen">
+          <button type="button" class="level-btn active" data-level="basis" id="btnLevelBasis">
+            Basis (AHS Regelunterricht)
+          </button>
+          <button type="button" class="level-btn" data-level="deep" id="btnLevelDeep">
+            Vertiefung (WPG / Matura)
+          </button>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn-outline" id="btnOpenDidaktik">
+            📘 Didaktik &amp; Anleitung
+          </button>
+          <button type="button" class="btn-outline" id="btnOpenGlossary">
+            📚 Glossar &amp; Quellen
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       HAUPTBEREICH
+       ======================================================================== -->
+  <main class="main-container">
+    <!-- Status- und Fortschrittsleiste -->
+    <section class="mode-banner" aria-label="Lernstatus">
+      <div class="mode-status" id="modeStatusText">
+        <span class="pill pill-basis">Modus: Basis</span>
+        <span>Fokus auf verständliche Kernkonzepte &amp; Alltagsanalogien. Für WPG/Matura oben auf „Vertiefung“ schalten.</span>
+      </div>
+      <div class="progress-wrap" aria-label="Lernfortschritt">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="progress-label" id="progressLabel">0 / 4 Module erkundet</span>
+      </div>
+    </section>
+
+    <!-- Modul-Navigation -->
+    <nav class="module-nav" role="tablist" aria-label="Lernmodule">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="mod1" id="tab-mod1">
+        <span class="tab-num">Modul 1</span>
+        <span class="tab-title">Zucker-Baukasten &amp; Sequon-Scanner</span>
+        <span class="tab-check">✓ Erkundet</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="mod2" id="tab-mod2">
+        <span class="tab-num">Modul 2</span>
+        <span class="tab-title">AB0-Blutgruppen chemisch</span>
+        <span class="tab-check">✓ Erkundet</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="mod3" id="tab-mod3">
+        <span class="tab-num">Modul 3</span>
+        <span class="tab-title">Medizinisches Glyko-Schalter-Labor</span>
+        <span class="tab-check">✓ Erkundet</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="mod4" id="tab-mod4">
+        <span class="tab-num">Modul 4</span>
+        <span class="tab-title">Biotech-Diagnose (Check)</span>
+        <span class="tab-check">✓ Gelöst</span>
+      </button>
+    </nav>
+
+    <!-- ======================================================================
+         MODUL 1: ZUCKER-BAUKASTEN & SEQUON-SCANNER
+         ====================================================================== -->
+    <section class="module-panel active" id="panel-mod1" role="tabpanel" aria-labelledby="tab-mod1">
+      <div id="help-mod1"></div>
+
+      <!-- Teil A: SNFG-Galerie -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Teil A: Der Zucker-Baukasten (SNFG-Symbolik trifft Strukturchemie)</h2>
+          <p class="card-subtitle">
+            Weil Glykane stark verzweigt sind, nutzt die weltweite Forschung standardisierte geometrische Symbole (SNFG). Klicke auf jeden der 6 wichtigsten menschlichen Zuckerbausteine, um seine chemische Besonderheit sichtbar zu machen.
+          </p>
+        </div>
+
+        <div class="grid-snfg">
+          <div>
+            <div class="snfg-grid" id="snfgGallery"></div>
+            <div class="deep-box">
+              <div class="deep-label">Vertiefung · WPG / Matura</div>
+              <div>
+                Im Gegensatz zu DNA (4 lineare Basen) oder Proteinen (20 lineare Aminosäuren) können Monosaccharide über verschiedene OH-Gruppen (C2, C3, C4, C6) sowie in <strong>α- oder β-Konfiguration</strong> verknüpft werden. Dadurch entsteht ein gigantischer, verzweigter Informationscode – der sogenannte <em>Zucker-Code</em>.
+              </div>
+            </div>
+          </div>
+
+          <div class="sugar-detail-card" id="sugarDetailView" aria-live="polite">
+            <!-- Dynamisch befüllt durch renderSugarDetail() -->
+          </div>
+        </div>
+      </article>
+
+      <!-- Teil B: N- vs O-Glykosylierung & Sequon-Scanner -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Teil B: Wo sitzen Glykane am Protein? – Interaktiver Sequon-Scanner</h2>
+          <p class="card-subtitle">
+            Zuckerketten werden erst <em>nach</em> der Proteinbiosynthese kovalent an bestimmte Aminosäure-Seitenketten geknüpft. Finde die richtigen Andockstellen für N-Glykane!
+          </p>
+        </div>
+
+        <div class="compare-cards">
+          <div class="mini-info-card">
+            <h4><span class="badge-n">N-Glykosylierung</span> An Stickstoff (Amidgruppe)</h4>
+            <p style="margin:0; font-size:0.9rem; color:var(--text-muted);">
+              Andockstelle ist <strong>Asparagin (N)</strong>, aber <em>nur</em> im Erkennungsmotiv (Sequon):<br>
+              <strong>N – X – S</strong> oder <strong>N – X – T</strong> (wobei <strong>X ≠ Prolin P</strong> sein darf!).
+            </p>
+            <div class="deep-box">
+              <div class="deep-label">Vertiefung · Enzymatik</div>
+              Die <strong>Oligosaccharyltransferase (OST)</strong> überträgt im Lumen des rauen ER einen vorgefertigten Glc<sub>3</sub>Man<sub>9</sub>GlcNAc<sub>2</sub>-Vorläufer <em>en bloc</em> auf den Amid-Stickstoff von Asn. Die OH-Gruppe von Ser/Thr an Position +2 stabilisiert über H-Brücken die Konformation; Prolin an Position +1 verhindert dies sterisch.
+            </div>
+          </div>
+
+          <div class="mini-info-card">
+            <h4><span class="badge-o">O-Glykosylierung</span> An Sauerstoff (Hydroxylgruppe)</h4>
+            <p style="margin:0; font-size:0.9rem; color:var(--text-muted);">
+              Andockstelle ist die OH-Gruppe von <strong>Serin (S)</strong> oder <strong>Threonin (T)</strong>. Es gibt kein starres 3er-Sequon – entscheidend ist die Zugänglichkeit an der Proteinoberfläche.
+            </p>
+            <div class="deep-box">
+              <div class="deep-label">Vertiefung · Golgi-Prozessierung</div>
+              Mucin-artige O-Glykane starten meist mit <strong>GalNAc</strong> (über Polypeptid-GalNAc-Transferasen im Golgi-Apparat) und werden Zucker für Zucker schrittweise verlängert. Typisch für Schleimstoffe (Mucine) und z. B. Position Ser126 von EPO.
+            </div>
+          </div>
+        </div>
+
+        <div class="seq-controls">
+          <div class="seq-tabs" id="seqTabButtons"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" id="btnSeqHint">💡 Tipp anzeigen</button>
+            <button type="button" class="btn-secondary" id="btnSeqReset">↺ Zurücksetzen</button>
+          </div>
+        </div>
+
+        <p id="seqDescription" style="margin:0 0 10px; font-size:0.92rem; color:var(--text-muted);"></p>
+
+        <div class="peptide-strip" id="peptideStrip" aria-label="Peptidsequenz"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; font-size:0.86rem; color:var(--text-muted);">
+          <span><strong>Aufgabe:</strong> Klicke genau auf die Aminosäure-Kachel(n) <strong>N</strong>, an der ein N-Glykan andockt.</span>
+          <span id="seqCounter" style="font-weight:700; color:var(--primary);"></span>
+        </div>
+
+        <div class="feedback-box" id="seqFeedback" aria-live="polite">
+          Wähle eine Aminosäure in der Kette oben aus, um direktes chemisches Feedback zu erhalten.
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         MODUL 2: AB0-BLUTGRUPPEN CHEMISCH ENTSCHLÜSSELT
+         ====================================================================== -->
+    <section class="module-panel" id="panel-mod2" role="tabpanel" aria-labelledby="tab-mod2">
+      <div id="help-mod2"></div>
+
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">AB0-Blutgruppen: Wie ein kleines chemisches Detail über Leben und Tod entscheidet</h2>
+          <p class="card-subtitle">
+            Alle Menschen bilden auf ihren roten Blutkörperchen (Erythrozyten) zunächst das <strong>H-Antigen</strong>. Zwei Enzyme (A- bzw. B-Transferase) entscheiden, welcher letzte Zuckerbaustein angehängt wird.
+          </p>
+        </div>
+
+        <div class="abo-controls-row">
+          <div>
+            <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">
+              1. Blutgruppe (Phänotyp) direkt wählen:
+            </div>
+            <div class="abo-phenotype-group" id="aboPhenotypeBtns">
+              <button type="button" class="abo-btn active" data-abo="0">0</button>
+              <button type="button" class="abo-btn" data-abo="A">A</button>
+              <button type="button" class="abo-btn" data-abo="B">B</button>
+              <button type="button" class="abo-btn" data-abo="AB">AB</button>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">
+              2. Oder Enzyme (Glykosyltransferasen) schalten:
+            </div>
+            <div class="enzyme-switches">
+              <label class="check-pill">
+                <input type="checkbox" id="chkEnzymeA" />
+                <span>A-Transferase (hängt GalNAc an)</span>
+              </label>
+              <label class="check-pill">
+                <input type="checkbox" id="chkEnzymeB" />
+                <span>B-Transferase (hängt Gal an)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Linke Spalte: Animierte SNFG-Erythrozyten-Darstellung -->
+          <div>
+            <div class="svg-stage" id="aboSvgContainer"></div>
+            <div class="plasma-card" id="aboPlasmaInfo"></div>
+          </div>
+
+          <!-- Rechte Spalte: C2-Detailvergleich & Vertiefung -->
+          <div>
+            <div class="sugar-detail-card" style="margin-bottom:14px;">
+              <h3 style="margin:0 0 6px; font-size:1.05rem;">🔬 Das entscheidende chemische Detail am C2-Atom</h3>
+              <p style="margin:0 0 12px; font-size:0.9rem; color:var(--text-muted);">
+                Blutgruppe <strong>A</strong> und Blutgruppe <strong>B</strong> unterscheiden sich chemisch nur in <em>einer einzigen funktionellen Gruppe</em> am C2-Atom des äußersten Zuckers:
+              </p>
+              <div class="svg-stage" id="aboC2CompareSvg"></div>
+              <p style="margin:10px 0 0; font-size:0.88rem; color:var(--text-main);">
+                Bei <strong>A (GalNAc)</strong> sitzt eine größere, sperrige <strong>Acetamidogruppe (–NHCOCH<sub>3</sub>)</strong> am C2-Atom. Bei <strong>B (Galactose)</strong> ist dort nur eine kleine <strong>Hydroxylgruppe (–OH)</strong>. Unsere Immun-Antikörper erkennen genau diesen Unterschied!
+              </p>
+            </div>
+
+            <div class="deep-box" style="margin-top:0;">
+              <div class="deep-label">Vertiefung · Österreichischer Nobelpreis &amp; Enzymatik</div>
+              <p style="margin:0 0 6px;">
+                <strong>Karl Landsteiner</strong> entdeckte das AB0-System 1901 an der Universität Wien (Nobelpreis für Physiologie oder Medizin 1930).
+              </p>
+              <p style="margin:0;">
+                Die A-Transferase (GTA) und B-Transferase (GTB) knüpfen GalNAc bzw. Gal jeweils in <strong>α-1,3-glykosidischer Bindung</strong> an die Galactose des H-Antigens (auf Glykolipiden und Glykoproteinen der Erythrozytenmembran). Die beiden Enzyme unterscheiden sich in ihrer Aminosäuresequenz nur an <strong>4 Positionen</strong> – das 0-Allel entsteht meist durch eine einzelne Basendeletion (Frameshift), die ein funktionsloses Enzym ergibt.
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Transfusions-Prüffeld -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Interaktives Transfusions-Prüffeld (Erythrozyten-Konzentrat)</h2>
+          <p class="card-subtitle">
+            Prüfe, ob rote Blutkörperchen (Erythrozyten) von Spender X an Empfänger Y übertragen werden dürfen – und welche Zucker-Antikörper-Reaktion dahintersteckt.
+          </p>
+        </div>
+
+        <div class="transfusion-grid">
+          <div class="select-group">
+            <label for="selDonor">Spender (liefert Erythrozyten mit Zuckern)</label>
+            <select id="selDonor">
+              <option value="0">Blutgruppe 0 (nur H-Antigen)</option>
+              <option value="A" selected>Blutgruppe A (GalNAc)</option>
+              <option value="B">Blutgruppe B (Gal)</option>
+              <option value="AB">Blutgruppe AB (GalNAc + Gal)</option>
+            </select>
+          </div>
+          <div style="text-align:center; font-size:1.5rem; font-weight:800; color:var(--primary); padding-bottom:6px;">
+            ➔
+          </div>
+          <div class="select-group">
+            <label for="selRecipient">Empfänger (hat Antikörper im Plasma)</label>
+            <select id="selRecipient">
+              <option value="0">Blutgruppe 0 (Anti-A &amp; Anti-B)</option>
+              <option value="A">Blutgruppe A (Anti-B)</option>
+              <option value="B" selected>Blutgruppe B (Anti-A)</option>
+              <option value="AB">Blutgruppe AB (keine Anti-A/B)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="feedback-box" id="transfusionResult" aria-live="polite"></div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         MODUL 3: MEDIZINISCHES GLYKO-SCHALTER-LABOR
+         ====================================================================== -->
+    <section class="module-panel" id="panel-mod3" role="tabpanel" aria-labelledby="tab-mod3">
+      <div id="help-mod3"></div>
+
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Das medizinische Glyko-Schalter-Labor</h2>
+          <p class="card-subtitle">
+            Wähle eines von drei klinischen Paradebeispielen aus und schalte die Glykan-Modifikation gezielt um. Beobachte, wie ein einziger Zuckerbaustein Medikamente, Krebsimmuntherapien oder Viren steuert.
+          </p>
+        </div>
+
+        <!-- Fall-Auswahlkarten -->
+        <div class="case-selector" id="caseSelector"></div>
+
+        <!-- Prominenter Modifikations-Schalter -->
+        <div class="switch-bar" id="switchBar">
+          <div class="switch-text">
+            <strong id="switchTitle">Glyko-Schalter</strong>
+            <span id="switchSubtitle">Schalte den Baustein um und vergleiche Struktur und klinische Wirkung.</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="glykoSwitchInput" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span class="toggle-state-text" id="switchStateText">Nativ (Normal)</span>
+          </label>
+        </div>
+
+        <!-- Hauptbereich: SVG-Visualisierung links + Kennzahl & Erklärung rechts -->
+        <div class="lab-grid">
+          <div>
+            <div class="svg-stage" id="labSvgStage"></div>
+            <div class="svg-interactive-hint">
+              <span>👆 Tipp: Klicke direkt auf ein farbiges SNFG-Zuckersymbol in der Grafik, um seine Rolle anzuzeigen.</span>
+            </div>
+            <div class="sugar-click-banner" id="labSugarInfo" aria-live="polite">
+              <span>ℹ️ Klicke auf ein Zuckersymbol oben (Quadrat, Kreis, Dreieck oder Raute), um Details einzublenden.</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="metric-card">
+              <div class="metric-eyebrow" id="metricLabel">Klinische Zielgröße</div>
+              <div class="metric-value-row">
+                <span class="metric-number" id="metricValue">–</span>
+                <span class="metric-unit" id="metricUnit"></span>
+              </div>
+              <div class="metric-bar-track">
+                <div class="metric-bar-fill" id="metricBarFill" style="width:50%;"></div>
+              </div>
+              <div class="metric-status-pill" id="metricStatusPill"></div>
+
+              <h4 style="margin:6px 0 6px; font-size:0.96rem;">Biochemische &amp; medizinische Erklärung</h4>
+              <p id="labBasisExplanation" style="margin:0; font-size:0.92rem; color:var(--text-main);"></p>
+
+              <div class="deep-box" id="labDeepBox"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         MODUL 4: BIOTECH-DIAGNOSE (TRANSFER & KOMPETENZCHECK)
+         ====================================================================== -->
+    <section class="module-panel" id="panel-mod4" role="tabpanel" aria-labelledby="tab-mod4">
+      <div id="help-mod4"></div>
+
+      <div class="quiz-score-bar">
+        <div>
+          <strong style="font-size:1.02rem;">Kompetenzcheck: 3 reale Labor- und Biotech-Fälle</strong>
+          <div style="font-size:0.86rem; color:var(--text-muted);">
+            Nutze bei Bedarf den gestuften Tipp-Button – jede Antwort liefert eine genaue chemische Begründung.
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span id="quizScoreText" style="font-weight:800; font-size:1rem; color:var(--primary);">0 / 3 gelöst</span>
+          <button type="button" class="btn-secondary" id="btnResetQuiz">↺ Neu starten</button>
+        </div>
+      </div>
+
+      <div id="diagnosisList"></div>
+
+      <div class="card" id="quizSummaryCard" style="display:none; border:2px solid var(--ok-border); background:var(--ok-bg);">
+        <h3 style="margin:0 0 6px; color:var(--ok-text);" id="quizSummaryTitle"></h3>
+        <p style="margin:0; color:var(--ok-text);" id="quizSummaryBody"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>GLYKO-LAB</strong> · Freie didaktische Web-App für den Chemieunterricht in der AHS-Oberstufe (SEK 2, Österreich) · Offline- und GitHub-Pages-fähig.
+      </div>
+      <div>
+        Zurück zur Linksammlung:
+        <a href="https://ekerzendorfer.github.io/CHEMIE_KI_LINKS/" target="_blank" rel="noopener noreferrer">
+          <strong>CHEMIE mit KI (ekerzendorfer.github.io)</strong> ↗
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MODAL 1: DIDAKTIK & ANLEITUNG
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modalDidaktik" role="dialog" aria-modal="true" aria-labelledby="didaktikTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="didaktikTitle">📘 Didaktischer Hintergrund &amp; Anleitung (AHS SEK 2)</h2>
+        <button type="button" class="modal-close" data-close-modal="modalDidaktik" aria-label="Schließen">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h3 style="margin-top:0;">Leitidee: Warum Glykane im Chemieunterricht?</h3>
+        <p>
+          Im AHS-Lehrplan werden Kohlenhydrate (meist als Energielieferanten oder Cellulose/Stärke) und Proteine oft getrennt behandelt. <strong>GLYKO-LAB</strong> verknüpft beide Stoffklassen über ein klares Leitmotiv: <em>Das Protein liefert das gen-codierte Grundgerüst, die Glykane liefern das biochemische Betriebssystem</em> – sie steuern Lebensdauer im Blut, Zellerkennung, Immunabwehr und Medikamentenwirkung.
+        </p>
+
+        <h3>AHS-Lehrplanbezug (7./8. Klasse &amp; Wahlpflichtfach)</h3>
+        <ul>
+          <li><strong>Basis (Regelunterricht):</strong> Funktionelle Gruppen (Hydroxyl-, Amid-, Carboxylatgruppe), Ladung bei physiologischem pH 7,4, Wasserstoffbrücken, räumliche (sterische) Hinderung, Schlüssel-Schloss-Prinzip bei Enzymen und Antikörpern, AB0-Blutgruppen chemisch verstanden.</li>
+          <li><strong>Vertiefung (WPG / Matura):</strong> Posttranslationale Modifikation (ER/Golgi), Sequon-Erkennung (OST), α/β-Verknüpfungen, pK<sub>a</sub>-Wert der Sialinsäure, Glyko-Engineering (FUT8-Knockout), Dopinganalytik (isoelektrische Fokussierung) und reale Proteindatenbank-Strukturen (PDB).</li>
+        </ul>
+
+        <h3>Empfohlener Einsatz im Unterricht</h3>
+        <ul>
+          <li><strong>1 Doppelstunde (90–100 Min.):</strong> Einstieg mit Modul 1 (20 Min.) → Brücke zum Vorwissen in Modul 2 (15 Min.) → Erarbeitungsphase im Glyko-Schalter-Labor Modul 3 (35 Min.) → Sicherung &amp; Transfer in Modul 4 (20 Min.).</li>
+          <li><strong>Binnendifferenzierung:</strong> Schnelle SchülerInnen oder WPG-Gruppen schalten oben rechts auf <strong>„Vertiefung (WPG / Matura)“</strong> um und erhalten automatisch vertiefende violette Zusatzboxen ohne Überforderung der Regelklasse.</li>
+          <li><strong>Hilfesystem:</strong> In jedem Modul gibt es oben eine aufklappbare Hilfe-Box mit Alltagsanalogie, Lernziel und direkten Quellenlinks.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: GLOSSAR & QUELLEN
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modalGlossary" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="glossaryTitle">📚 Glossar (A–Z) &amp; Verifizierte Quellen</h2>
+        <button type="button" class="modal-close" data-close-modal="modalGlossary" aria-label="Schließen">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-tabs" role="tablist">
+          <button type="button" class="modal-tab-btn active" data-mtab="glossary">A–Z Glossar (14 Begriffe)</button>
+          <button type="button" class="modal-tab-btn" data-mtab="sources">Kuratierte Quellen &amp; 3D-Strukturen</button>
+        </div>
+
+        <div id="mtab-glossary">
+          <input type="search" class="search-input" id="glossarySearch" placeholder="Fachbegriff oder Stichwort suchen (z. B. Sialinsäure, Sequon, ADCC)..." aria-label="Glossar durchsuchen" />
+          <div id="glossaryList"></div>
+        </div>
+
+        <div id="mtab-sources" style="display:none;">
+          <p style="margin-top:0; color:var(--text-muted);">
+            Alle Links führen zu frei zugänglichen, wissenschaftlich geprüften Informations- und Strukturdatenbanken (öffnen in einem neuen Tab):
+          </p>
+          <div id="sourcesList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: SAUBERE DATENARCHITEKTUR & INTERAKTIVE LOGIK
+       ======================================================================== -->
+  <script>
+    "use strict";
+
+    /* ========================================================================
+       1. ZENTRALE DATENSTRUKTUR (später leicht in externe JSON auslagerbar)
+       ======================================================================== */
+    const GLYKO_DATA = {
+      // Verifizierte Quellenliste (einzige URLs in der gesamten App)
+      sources: [
+        {
+          id: "essentials",
+          category: "Standardwerk & Lehrbuch (Englisch, Open Access)",
+          title: "NCBI Bookshelf – Essentials of Glycobiology (4. Aufl.)",
+          desc: "Das weltweit wichtigste, frei zugängliche Standardlehrbuch zur Biochemie und Medizin der Glykane.",
+          url: "https://www.ncbi.nlm.nih.gov/books/NBK579918/"
+        },
+        {
+          id: "snfg",
+          category: "Internationaler Symbolstandard",
+          title: "NCBI – Offizielle SNFG-Symbolik (Symbol Nomenclature for Glycans)",
+          desc: "Verbindliche Farbcodes und geometrische Formen für Monosaccharide in der Glykobiologie.",
+          url: "https://www.ncbi.nlm.nih.gov/glycans/snfg.html"
+        },
+        {
+          id: "wiki_glyko",
+          category: "Deutschsprachiger Überblick (AHS-geeignet)",
+          title: "Wikipedia (DE) – Glykosylierung",
+          desc: "Guter deutschsprachiger Überblick zu N- und O-Glykosylierung, Ablauf im ER/Golgi und biologischer Funktion.",
+          url: "https://de.wikipedia.org/wiki/Glykosylierung"
+        },
+        {
+          id: "wiki_abo",
+          category: "Deutschsprachiger Überblick (AHS-geeignet)",
+          title: "Wikipedia (DE) – AB0-System",
+          desc: "Biochemie des H-Antigens, der A-/B-Transferasen sowie medizinische Grundlagen von Bluttransfusionen.",
+          url: "https://de.wikipedia.org/wiki/AB0-System"
+        },
+        {
+          id: "wiki_epo",
+          category: "Deutschsprachiger Überblick (AHS-geeignet)",
+          title: "Wikipedia (DE) – Erythropoetin",
+          desc: "Funktion des Hormons EPO, Bedeutung der Glykosylierung für die Halbwertszeit und Nachweis in der Dopinganalytik.",
+          url: "https://de.wikipedia.org/wiki/Erythropoetin"
+        },
+        {
+          id: "motm_spike",
+          category: "Anschauliche Wissenschaft (PDB-101)",
+          title: "PDB-101 – Molecule of the Month: SARS-CoV-2 Spike",
+          desc: "Verständliche Erklärung von David Goodsell zur Struktur des Spike-Proteins und seinem schützenden Glykan-Schild.",
+          url: "https://pdb101.rcsb.org/motm/246"
+        },
+        {
+          id: "motm_ab",
+          category: "Anschauliche Wissenschaft (PDB-101)",
+          title: "PDB-101 – Molecule of the Month: Antibodies",
+          desc: "Anschauliche Einführung in Aufbau und Funktion von IgG-Antikörpern inklusive ihrer Fc-Region.",
+          url: "https://pdb101.rcsb.org/motm/21"
+        },
+        {
+          id: "pdb_3ave",
+          category: "Interaktive 3D-Struktur (RCSB PDB)",
+          title: "RCSB PDB 3AVE – IgG1-Fc-Fragment mit Asn297-Glykan",
+          desc: "Reale Röntgenkristallstruktur des Fc-Stamms eines IgG1-Antikörpers mit deutlich sichtbaren Zuckerketten.",
+          url: "https://www.rcsb.org/structure/3AVE"
+        },
+        {
+          id: "pdb_6vsb",
+          category: "Interaktive 3D-Struktur (RCSB PDB)",
+          title: "RCSB PDB 6VSB – SARS-CoV-2 Spike-Glykoprotein",
+          desc: "Kryo-EM-Struktur des trimeren Spike-Proteins mit Rezeptorbindedomäne (RBD) in der Up-Konformation.",
+          url: "https://www.rcsb.org/structure/6VSB"
+        }
+      ],
+
+      // Modul-spezifische Hilfe-Boxen
+      moduleHelp: {
+        mod1: {
+          title: "Hilfe & Hintergrund zu Modul 1 (Zucker-Baukasten & Sequon-Scanner)",
+          analogy: "Stell dir ein Protein wie ein fertiges Paket vor: Die Aminosäurekette ist der Karton, die Glykane sind aufgeklebte Versandetiketten und Schutzpolster. Damit das Etikett klebt, braucht es bestimmte Andock-Stellen (Sequons).",
+          learn: [
+            "Du erkennst die 6 wichtigsten menschlichen Monosaccharide an ihren internationalen SNFG-Symbolen.",
+            "Du verbindest jedes Symbol mit seiner chemischen Schlüsselgruppe (z. B. negative Ladung bei Sialinsäure).",
+            "Du findest gültige N-Glykosylierungsstellen (Asn–X–Ser/Thr, X ≠ Pro) in echten Proteinsequenzen."
+          ],
+          tips: "Klicke in Teil A alle 6 Symbole an. Suche in Teil B immer zuerst nach dem Buchstaben N (Asparagin) und prüfe dann die beiden nächsten Buchstaben (+1 darf kein P sein, +2 muss S oder T sein).",
+          sourceIds: ["snfg", "wiki_glyko", "essentials"]
+        },
+        mod2: {
+          title: "Hilfe & Hintergrund zu Modul 2 (AB0-Blutgruppen chemisch)",
+          analogy: "Auf roten Blutkörperchen stehen Millionen kleiner Zucker-Antennen (H-Antigen). Blutgruppe A und B hängen oben nur ein minimal anderes Fähnchen an – unser Immunsystem prüft diese Fähnchen wie ein strenger Türsteher.",
+          learn: [
+            "Du verstehst, dass Blutgruppen keine verschiedenen Proteine, sondern verschiedene Endzucker sind.",
+            "Du erkennst den exakten chemischen Unterschied zwischen Blutgruppe A (GalNAc) und B (Gal) am C2-Atom.",
+            "Du kannst Transfusionen sicher anhand von Spender-Zuckern und Empfänger-Antikörpern beurteilen."
+          ],
+          tips: "Teste die Checkboxen für A- und B-Transferase, um den Zusammenhang zwischen Enzym und Blutgruppe zu sehen. Prüfe danach im Transfusions-Feld den Universalspender (0) und Universalempfänger (AB).",
+          sourceIds: ["wiki_abo", "snfg", "essentials"]
+        },
+        mod3: {
+          title: "Hilfe & Hintergrund zu Modul 3 (Medizinisches Glyko-Schalter-Labor)",
+          analogy: "Ein einzelner Zuckerbaustein wirkt wie ein molekularer Lichtschalter: Kappe ab = Hormon wird entsorgt; Blockade-Zucker weg = Krebs-Antikörper dockt 50× stärker an; Zucker-Mantel dünn = Virus verliert seine Tarnung.",
+          learn: [
+            "Du erklärst, warum negativ geladene Sialinsäure EPO vor dem Abbau in der Leber schützt.",
+            "Du verstehst, wie das Entfernen der Kern-Fucose (Afucosylierung) Krebs-Antikörper drastisch verstärkt.",
+            "Du erkennst das Prinzip des viralen Glykan-Schilds am SARS-CoV-2 Spike-Protein."
+          ],
+          tips: "Wähle nacheinander alle 3 Fälle aus und lege jeweils den großen Schalter um. Klicke zusätzlich auf die farbigen Zuckersymbole in der Grafik!",
+          sourceIds: ["wiki_epo", "motm_ab", "motm_spike"]
+        },
+        mod4: {
+          title: "Hilfe & Hintergrund zu Modul 4 (Biotech-Diagnose)",
+          analogy: "Jetzt wechselst du ins Forschungslabor: Mit deinem Wissen über Zucker-Ladungen, Bakterien vs. Säugerzellen und sterische Hinderung löst du drei echte Probleme aus Biotechnologie und Analytik.",
+          learn: [
+            "Du begründest, warum menschliche Glykoproteine nicht einfach in E.-coli-Bakterien produziert werden können.",
+            "Du wertest ein schematisches Doping-Gel (IEF) anhand der negativen Ladung von Sialinsäuren aus.",
+            "Du wählst die passende Glyko-Engineering-Strategie für die Krebstherapie aus."
+          ],
+          tips: "Kein Stress bei Fehlern: Klicke vor dem Raten gern auf „Tipp anzeigen“ – es gibt zwei gestufte Hilfen pro Fall.",
+          sourceIds: ["wiki_epo", "pdb_3ave", "pdb_6vsb"]
+        }
+      },
+
+      // Modul 1A: 6 SNFG-Monosaccharide
+      monosaccharides: [
+        {
+          id: "GlcNAc",
+          abbr: "GlcNAc",
+          name: "N-Acetyl-D-glucosamin",
+          formula: "C₈H₁₅NO₆",
+          shape: "square",
+          color: "#0072BC",
+          keyGroup: "Acetamidogruppe (–NHCOCH₃) am C2",
+          caption: "Pyranose-Ring mit hervorgehobener Acetamidogruppe am C2-Atom (statt –OH wie bei Glucose).",
+          roleBasis: "Der klassische „Anker-Zucker“: Fast jede menschliche N-Glykankette beginnt mit zwei GlcNAc-Bausteinen direkt am Asparagin des Proteins. Er sorgt für Stabilität und bildet das Grundgerüst verzweigter Antennen.",
+          deepText: "Strukturell ein Derivat der D-Glucose, bei dem die OH-Gruppe am C2 durch eine Acetamidogruppe (–NHCOCH₃) ersetzt ist. Im N-Glykan-Kern (Chitobiose-Kern: GlcNAcβ1-4GlcNAc) ist das erste GlcNAc über eine β-N-glykosidische Bindung mit dem Amid-Stickstoff von Asparagin verknüpft."
+        },
+        {
+          id: "GalNAc",
+          abbr: "GalNAc",
+          name: "N-Acetyl-D-galactosamin",
+          formula: "C₈H₁₅NO₆",
+          shape: "square",
+          color: "#FFD400",
+          keyGroup: "–NHCOCH₃ am C2 & axiales –OH am C4",
+          caption: "C4-Epimer von GlcNAc: Die OH-Gruppe am C4 zeigt nach oben, am C2 sitzt die Acetamidogruppe.",
+          roleBasis: "Berühmt als der entscheidende Endzucker der Blutgruppe A! Außerdem dient GalNAc als Startbaustein für die meisten O-Glykane (z. B. auf Schleimstoffen/Mucinen in Atemwegen und Darm).",
+          deepText: "GalNAc und GlcNAc sind C4-Epimere (identische Summenformel, spiegelbildliche Konfiguration nur am C4-Atom). Im AB0-System wird GalNAc durch die A-Transferase α-1,3-glykosidisch an das H-Antigen geknüpft; genau seine C2-Acetamidogruppe unterscheidet Blutgruppe A von B."
+        },
+        {
+          id: "Man",
+          abbr: "Man",
+          name: "D-Mannose",
+          formula: "C₆H₁₂O₆",
+          shape: "circle",
+          color: "#00A651",
+          keyGroup: "OH-Gruppe am C2 zeigt nach oben (C2-Epimer)",
+          caption: "D-Mannose unterscheidet sich von D-Glucose nur in der räumlichen Stellung der OH-Gruppe am C2.",
+          roleBasis: "Der „Verzweigungs-Knotenpunkt“: Im Inneren jedes menschlichen N-Glykans sitzen drei Mannose-Bausteine wie ein Y-Verteiler. Von hier aus verzweigt sich der Zuckerbaum in zwei, drei oder vier Äste.",
+          deepText: "Der konservierte Pentasaccharid-Kern aller N-Glykane lautet Manα1-6(Manα1-3)Manβ1-4GlcNAcβ1-4GlcNAc. Im ER dienen Mannose-reiche Vorstufen zusätzlich der Qualitätskontrolle der Proteinfaltung (Calnexin/Calreticulin-Zyklus)."
+        },
+        {
+          id: "Gal",
+          abbr: "Gal",
+          name: "D-Galactose",
+          formula: "C₆H₁₂O₆",
+          shape: "circle",
+          color: "#FFD400",
+          keyGroup: "OH-Gruppe am C4 zeigt nach oben (–OH an C2)",
+          caption: "D-Galactose besitzt am C2 eine einfache –OH-Gruppe und am C4 ein nach oben zeigendes –OH.",
+          roleBasis: "Trägt zwei wichtige Rollen: Als Endzucker definiert sie Blutgruppe B. Auf Blutproteinen wie EPO wirkt freiliegende Galactose hingegen als „Abfall-Signal“ für die Leber – sie muss durch Sialinsäure abgedeckt bleiben!",
+          deepText: "C4-Epimer der D-Glucose. Auf komplexen N-Glykanen sitzt Galactose typischerweise β-1,4-verknüpft an GlcNAc (LacNAc-Motiv). Wird die schützende Sialinsäure-Kappe abgespalten, bindet diese terminale β-Galactose an den hepatischen Asialoglykoprotein-Rezeptor (ASGPR)."
+        },
+        {
+          id: "Fuc",
+          abbr: "Fuc",
+          name: "L-Fucose (6-Desoxy-L-galactose)",
+          formula: "C₆H₁₂O₅",
+          shape: "triangle",
+          color: "#ED1C24",
+          keyGroup: "Hydrophobe –CH₃-Gruppe am C6 (kein –OH!)",
+          caption: "6-Desoxyzucker in L-Konfiguration: Am C6 fehlt das Sauerstoffatom – die Methylgruppe ist unpolar.",
+          roleBasis: "Ein kleiner, aber enorm wirksamer „Schalter-Zucker“: Fucose gehört zum H-Antigen aller AB0-Blutgruppen und wirkt auf IgG-Antikörpern wie ein räumlicher Abstandshalter (sterische Bremse) gegenüber Killerzellen.",
+          deepText: "Zwei chemische Besonderheiten gegenüber anderen menschlichen Hexosen: (1) L-Konfiguration statt D-Konfiguration, (2) fehlende Hydroxylgruppe am C6 (6-Desoxyzucker), was Fucose lokal hydrophober macht. Im IgG1-Fc-Glykan wird die Kern-Fucose durch das Enzym FUT8 α-1,6-verknüpft an das innerste GlcNAc gebunden."
+        },
+        {
+          id: "Neu5Ac",
+          abbr: "Neu5Ac",
+          name: "Sialinsäure (N-Acetylneuraminsäure)",
+          formula: "C₁₁H₁₉NO₉",
+          shape: "diamond",
+          color: "#A54399",
+          keyGroup: "Negativ geladene –COO⁻ Gruppe bei pH 7,4",
+          caption: "9-C-Zuckersäure: Bei Körper-pH (7,4) vollständig deprotoniert (–COO⁻) und dadurch negativ geladen.",
+          roleBasis: "Die „elektrisch geladene Schutzkappe“ ganz außen an vielen Glykanen! Ihre negative Ladung hält Proteine löslich, stößt andere Zellen leicht ab und schützt Hormone wie EPO vor dem schnellen Abbau in der Leber.",
+          deepText: "Sialinsäure ist eine 9-Kohlenstoff-Keto-Säure mit pKₐ ≈ 2,6. Bei physiologischem pH 7,4 liegt die Carboxylgruppe praktisch zu 100 % als Carboxylat (–COO⁻) vor. Sie wird meist α-2,3- oder α-2,6-verknüpft an Galactose angehängt und bestimmt maßgeblich den isoelektrischen Punkt (pI) von Glykoproteinen (genutzt in der EPO-Dopinganalytik)."
+        }
+      ],
+
+      // Aminosäure-Namen für Tooltips & Feedback
+      aminoAcids: {
+        A: "Alanin", C: "Cystein", D: "Aspartat", E: "Glutamat", F: "Phenylalanin",
+        G: "Glycin", H: "Histidin", I: "Isoleucin", K: "Lysin", L: "Leucin",
+        M: "Methionin", N: "Asparagin", P: "Prolin", Q: "Glutamin", R: "Arginin",
+        S: "Serin", T: "Threonin", V: "Valin", W: "Tryptophan", Y: "Tyrosin"
+      },
+
+      // Modul 1B: 3 Sequon-Übungen
+      sequons: [
+        {
+          id: "intro",
+          label: "1. Einstieg (Übungspeptid)",
+          seq: "GANASKNPTVNGL",
+          desc: "In diesem Übungspeptid kommt Asparagin (N) dreimal vor – aber nur eine Stelle erfüllt alle chemischen Bedingungen für eine N-Glykosylierung!",
+          hint: "Suche alle N-Kacheln (Positionen 3, 7 und 11). Prüfe bei jedem N die nächsten zwei Positionen: Steht ein Prolin (P) dazwischen? Folgt an Position +2 ein S oder T?"
+        },
+        {
+          id: "igg",
+          label: "2. IgG1-Antikörper (Fc-Region)",
+          seq: "EEQYNSTYRVVS",
+          desc: "Echter Sequenzausschnitt aus dem Fc-Stamm menschlicher IgG1-Antikörper (Position 293–304). Finde das berühmte konservierte Asn297!",
+          hint: "Schau dir die Mitte der Sequenz genau an: Wo findest du das Muster N–X–S oder N–X–T ohne Prolin?"
+        },
+        {
+          id: "epo",
+          label: "3. Erythropoetin (EPO-Abschnitt)",
+          seq: "EAENITTGCAEHCSLNENITV",
+          desc: "Ausschnitt aus menschlichem Erythropoetin (EPO) mit gleich zwei echten N-Glykosylierungsstellen (und einem Ablenker-Asparagin!).",
+          hint: "Hier gibt es ZWEI gültige Stellen mit dem Motiv N–I–T! Achte auf das dritte N (Position 16): Steht zwei Positionen dahinter wirklich S oder T?"
+        }
+      ],
+
+      // Modul 2: AB0-Blutgruppen
+      abo: {
+        "0": {
+          name: "Blutgruppe 0",
+          enzymeText: "Keine aktive A- oder B-Transferase",
+          sugarSummary: "Nur das Grundgerüst (H-Antigen) mit Fucose (rot) am Ende – kein zusätzlicher Endzucker.",
+          antibodies: "Anti-A und Anti-B",
+          plasmaExplain: "Da das Immunsystem weder GalNAc (A) noch zusätzliche Galactose (B) kennt, bildet es Antikörper gegen beide Fremdzucker. Als Erythrozyten-Spender ist 0 hingegen „unauffällig“ (Universalspender).",
+          antigens: []
+        },
+        "A": {
+          name: "Blutgruppe A",
+          enzymeText: "A-Transferase aktiv",
+          sugarSummary: "Am H-Antigen hängt zusätzlich N-Acetylgalactosamin (GalNAc, gelbes Quadrat) mit –NHCOCH₃ am C2.",
+          antibodies: "Anti-B",
+          plasmaExplain: "Das Immunsystem kennt GalNAc (A) als körpereigen, bildet aber Anti-B-Antikörper gegen das B-Zuckerende (Gal).",
+          antigens: ["A"]
+        },
+        "B": {
+          name: "Blutgruppe B",
+          enzymeText: "B-Transferase aktiv",
+          sugarSummary: "Am H-Antigen hängt zusätzlich Galactose (Gal, gelber Kreis) mit –OH am C2.",
+          antibodies: "Anti-A",
+          plasmaExplain: "Das Immunsystem kennt das B-Zuckerende (Gal) als körpereigen, bildet aber Anti-A-Antikörper gegen GalNAc.",
+          antigens: ["B"]
+        },
+        "AB": {
+          name: "Blutgruppe AB",
+          enzymeText: "A-Transferase UND B-Transferase aktiv (Kodominanz)",
+          sugarSummary: "Auf derselben roten Blutzelle sitzen beide Varianten nebeneinander: Ketten mit GalNAc (A) und Ketten mit Gal (B).",
+          antibodies: "Keine (weder Anti-A noch Anti-B)",
+          plasmaExplain: "Weil beide Endzucker körpereigen sind, fehlen im Plasma Anti-A- und Anti-B-Antikörper. Menschen mit AB können Erythrozyten aller AB0-Gruppen empfangen (Universalempfänger).",
+          antigens: ["A", "B"]
+        }
+      },
+
+      // Modul 3: Medizinisches Glyko-Schalter-Labor
+      switchCases: {
+        epo: {
+          id: "epo",
+          tag: "Fall 1 · Hormon & Doping",
+          name: "Erythropoetin (EPO)",
+          shortDesc: "Das molekulare Ablaufdatum im Blut",
+          switchLabel: "Sialinsäure-Kappen (Neu5Ac) abspalten",
+          switchSub: "Vergleiche intaktes EPO mit „Asialo-EPO“ ohne terminale Sialinsäure.",
+          stateOffLabel: "Intakt (mit Neu5Ac)",
+          stateOnLabel: "Abgespalten (Asialo-EPO)",
+          off: {
+            metricLabel: "Plasmahalbwertszeit im Blut",
+            metricValue: "~6",
+            metricUnit: "Stunden (Aktivität: 100 %)",
+            barPct: 92,
+            barColor: "#059669",
+            statusText: "✓ Geschützt – zirkuliert frei zum Knochenmark",
+            statusStyle: "background:#ecfdf5; color:#065f46; border:1px solid #6ee7b7;",
+            explain: "Die violetten Sialinsäure-Kappen (Neu5Ac) ganz außen tragen bei pH 7,4 eine negative Ladung (–COO⁻). Sie verdecken die darunterliegende gelbe Galactose. Dadurch erkennt der Abbau-Rezeptor in der Leber das EPO nicht – das Hormon erreicht das Knochenmark und regt zuverlässig die Bildung roter Blutkörperchen an."
+          },
+          on: {
+            metricLabel: "Plasmahalbwertszeit im Blut",
+            metricValue: "~10",
+            metricUnit: "Minuten (Aktivität: < 5 %)",
+            barPct: 12,
+            barColor: "#dc2626",
+            statusText: "⚠ Sofortiger Abbau in der Leber!",
+            statusStyle: "background:#fef2f2; color:#991b1b; border:1px solid #fca5a5;",
+            explain: "Fehlen die Sialinsäure-Kappen, liegen die gelben Galactose-Kreise frei. Das wirkt wie ein molekulares Verfallsdatum: Der Asialoglykoprotein-Rezeptor (ASGPR) auf Leberzellen bindet die freie Galactose sofort, zieht das Hormon in die Zelle und baut es innerhalb weniger Minuten ab."
+          },
+          deepHtml: `
+            <div class="deep-label">Vertiefung · WPG / Matura (EPO &amp; Dopinganalytik)</div>
+            <p style="margin:0 0 6px;">Menschliches EPO trägt <strong>3 N-Glykane</strong> (Asn24, Asn38, Asn83) und <strong>1 O-Glykan</strong> (Ser126) – bis zu 14 negativ geladene Sialinsäuren pro Molekül (~40 % der Molekülmasse sind Zucker!).</p>
+            <p style="margin:0;"><strong>Dopinganalytik:</strong> Rekombinantes EPO aus Zellkulturen besitzt leicht andere Sialinsäure-Ladungsmuster als körpereigenes EPO und wird mittels <strong>isoelektrischer Fokussierung (IEF)</strong> getrennt. <em>Darbepoetin alfa</em> wurde gezielt um 2 zusätzliche N-Glykosylierungsstellen erweitert → bis zu 22 Sialinsäuren und ~3-fach längere Halbwertszeit.</p>
+          `,
+          sugarNotes: {
+            Neu5Ac: "Sialinsäure (Neu5Ac): Bei pH 7,4 negativ geladen (–COO⁻). Schirmt Galactose ab und verhindert den Abbau in der Leber.",
+            Gal: "Galactose (Gal): Liegt unter der Sialinsäure. Sobald sie freiliegt, dient sie dem Leber-Rezeptor (ASGPR) als Abbau-Signal!",
+            GlcNAc: "GlcNAc: Verbindet das Glykan kovalent mit Asparagin (Asn) und bildet die Antennenarme.",
+            Man: "Mannose (Man): Bildet die zentrale Y-Verzweigung des N-Glykans (3 Mannosen im Kern)."
+          }
+        },
+
+        igg: {
+          id: "igg",
+          tag: "Fall 2 · Krebsmedizin",
+          name: "IgG1-Antikörper (Fc)",
+          shortDesc: "Glyko-Engineering verstärkt Killerzellen",
+          switchLabel: "Kern-Fucose (rot) an Asn297 entfernen (Afucosylierung)",
+          switchSub: "Entferne einen einzigen Zuckerbaustein im Fc-Stamm des Antikörpers.",
+          stateOffLabel: "Wildtyp (mit Fucose)",
+          stateOnLabel: "Afucosyliert (ohne Fucose)",
+          off: {
+            metricLabel: "Relative Bindungsaffinität an NK-Zelle",
+            metricValue: "1×",
+            metricUnit: "(normale ADCC-Aktivität)",
+            barPct: 18,
+            barColor: "#3b82f6",
+            statusText: "Standard-Bindung (sterisch gebremst)",
+            statusStyle: "background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe;",
+            explain: "Rund 90–95 % der natürlichen IgG1-Antikörper im Blut tragen eine rote Kern-Fucose am Asn297-Glykan. Dieses kleine Dreieck steht räumlich (sterisch) im Weg, wenn der FcγRIIIa-Rezeptor einer Natürlichen Killerzelle (NK-Zelle) andocken möchte – die Aktivierung der Killerzelle bleibt moderat."
+          },
+          on: {
+            metricLabel: "Relative Bindungsaffinität an NK-Zelle",
+            metricValue: "50×",
+            metricUnit: "(drastisch gesteigerte Tumorzell-Lyse!)",
+            barPct: 96,
+            barColor: "#059669",
+            statusText: "★ Turbo-Bindung (z. B. Obinutuzumab)",
+            statusStyle: "background:#ecfdf5; color:#065f46; border:1px solid #6ee7b7;",
+            explain: "Wird die einzelne rote Kern-Fucose entfernt (Afucosylierung), fällt die sterische Blockade weg! Das Antikörper-Glykan und der Rezeptor der NK-Zelle können sich eng verzahnen und neue Wasserstoffbrücken bilden. Die Bindung wird rund 50-fach stärker – Tumorzellen werden wesentlich effektiver zerstört (ADCC)."
+          },
+          deepHtml: `
+            <div class="deep-label">Vertiefung · WPG / Matura (Glyko-Engineering &amp; PDB 3AVE)</div>
+            <p style="margin:0 0 6px;">Jede schwere Kette von IgG1 trägt an <strong>Asn297</strong> in der C<sub>H</sub>2-Domäne ein konserviertes N-Glykan (3D-Struktur: <a href="https://www.rcsb.org/structure/3AVE" target="_blank" rel="noopener noreferrer">RCSB PDB 3AVE ↗</a>).</p>
+            <p style="margin:0;">Zur industriellen Produktion afucosylierter Krebs-Antikörper (z. B. <em>Obinutuzumab</em> gegen Leukämie) schaltet man in CHO-Produktionszellen gezielt das Gen für die <strong>α-1,6-Fucosyltransferase (FUT8)</strong> aus (Knockout). Ohne Kern-Fucose entstehen günstige Glykan-Glykan-Kontakte zum Asn162-Glykan des FcγRIIIa-Rezeptors.</p>
+          `,
+          sugarNotes: {
+            Fuc: "Kern-Fucose (Fuc): Verursacht durch ihre räumliche Lage eine sterische Hinderung gegenüber dem NK-Zell-Rezeptor. Ihr Entfernen steigert die Affinität ~50-fach!",
+            GlcNAc: "GlcNAc: Verankert das N-Glykan fest an Asparagin-297 (Asn297) in der Fc-Domäne des Antikörpers.",
+            Man: "Mannose (Man): Bildet die zentrale Gabelung des Fc-Glykans und stabilisiert die Öffnung der Fc-Domäne.",
+            Gal: "Galactose (Gal): Sitzt an den Enden der Fc-Glykanarme und kann die Komplement-Aktivierung feinjustieren."
+          }
+        },
+
+        spike: {
+          id: "spike",
+          tag: "Fall 3 · Virologie",
+          name: "SARS-CoV-2 Spike",
+          shortDesc: "Der Zucker-Mantel als virale Tarnkappe",
+          switchLabel: "Glykan-Schild experimentell ausdünnen",
+          switchSub: "Vergleiche das dicht bezuckerte Virus-Protein mit einer ausgedünnten Hülle.",
+          stateOffLabel: "Nativ (dichter Schild)",
+          stateOnLabel: "Ausgedünnt (Epitope frei)",
+          off: {
+            metricLabel: "Zugänglichkeit für Antikörper (Epitope)",
+            metricValue: "~25 %",
+            metricUnit: "(~40 % Oberfläche sterisch abgeschirmt)",
+            barPct: 25,
+            barColor: "#d97706",
+            statusText: "🛡 Tarnkappe aktiv – Antikörper prallen ab",
+            statusStyle: "background:#fffbeb; color:#92400e; border:1px solid #fcd34d;",
+            explain: "Viren nutzen die menschliche Zellmaschinerie, um ihr eigenes Spike-Protein mit körpereigenen Glykanen zu überziehen. Diese beweglichen Zuckerbüschel bilden einen dichten Schutzschild: Antikörper des Immunsystems finden kaum Angriffsfläche (Epitope) am eigentlichen Virusprotein und prallen sterisch ab."
+          },
+          on: {
+            metricLabel: "Zugänglichkeit für Antikörper (Epitope)",
+            metricValue: "~85 %",
+            metricUnit: "(Epitope gut erreichbar)",
+            barPct: 85,
+            barColor: "#059669",
+            statusText: "✓ Zielscheibe frei – Antikörper neutralisieren",
+            statusStyle: "background:#ecfdf5; color:#065f46; border:1px solid #6ee7b7;",
+            explain: "Wird der Glykan-Schild experimentell ausgedünnt, liegen die fremden Protein-Oberflächen (Epitope) des Virus plötzlich ungeschützt frei. Neutralisierende Antikörper können ungehindert andocken und das Virus blockieren."
+          },
+          deepHtml: `
+            <div class="deep-label">Vertiefung · WPG / Matura (Struktur &amp; Dilemma des Virus)</div>
+            <p style="margin:0 0 6px;">Das trimere SARS-CoV-2 Spike-Protein besitzt <strong>22 N-Glykosylierungsstellen pro Monomer (66 pro Trimer)</strong> (3D-Struktur: <a href="https://www.rcsb.org/structure/6VSB" target="_blank" rel="noopener noreferrer">RCSB PDB 6VSB ↗</a>).</p>
+            <p style="margin:0;"><strong>Evolutionäres Dilemma:</strong> Ein 100 % geschlossener Schild ist unmöglich – zum Andocken an menschliches ACE2 muss die Rezeptorbindedomäne (RBD) kurzzeitig aus der Deckung in die „Up“-Konformation klappen. Die Glykane an <strong>Asn165</strong> und <strong>Asn234</strong> wirken dabei sogar wie molekulare Stützstreben für diese offene Stellung!</p>
+          `,
+          sugarNotes: {
+            Man: "Mannose-reiche Glykane: Auf sehr dicht besetzten Virusoberflächen können Wirtsenzyme die Ketten oft nicht vollständig prozessieren – es bleiben dichte Mannose-Büschel stehen.",
+            GlcNAc: "GlcNAc: Bildet die Basis der 66 N-Glykane pro Spike-Trimer.",
+            Gal: "Galactose: Baustein komplexer Glykan-Äste, die beweglich über die Virusoberfläche schwingen.",
+            Neu5Ac: "Sialinsäure (Neu5Ac): Körpereigene Kappe am äußeren Rand – lässt das Virus für das Immunsystem wie „selbst“ erscheinen.",
+            Fuc: "Fucose: Häufiger Bestandteil der komplexen Wirts-Glykane auf dem Spike-Protein."
+          }
+        }
+      },
+
+      // Modul 4: Biotech-Diagnose (3 Fallstudien)
+      diagnosisCases: [
+        {
+          id: "diag1",
+          badge: "Fallstudie 1 · Biopharmazeutische Produktion",
+          title: "Der rätselhafte Bakterien-Flop",
+          scenario: "Ein junges Biotech-Start-up möchte Geld sparen und lässt menschliches Erythropoetin (EPO) in schnell wachsenden E.-coli-Bakterien herstellen. Im Reagenzglas bindet das bakterielle EPO wunderbar an den EPO-Rezeptor – im lebenden Organismus zeigt es aber fast keine Wirkung. Was ist die Hauptursache?",
+          hasGelSvg: false,
+          hints: [
+            "Tipp 1: Überlege, welchen Zellbestandteil (ER & Golgi-Apparat) Bakterien als Prokaryoten NICHT besitzen.",
+            "Tipp 2: Denke an Modul 3 (Fall EPO): Was passiert im Blut mit einem EPO-Molekül, dem seine schützenden Zuckerketten und Sialinsäure-Kappen fehlen?"
+          ],
+          options: [
+            {
+              letter: "A",
+              text: "Bakterien verwenden einen anderen genetischen Code und bauen deshalb die falsche Aminosäuresequenz ein.",
+              correct: false,
+              feedback: "Nicht ganz: Der genetische Code ist nahezu universell – die reine Aminosäurekette (Primärstruktur) stimmt und bindet im Reagenzglas ja auch an den Rezeptor! Das Problem entsteht erst nach der Translation."
+            },
+            {
+              letter: "B",
+              text: "E. coli führt keine menschliche N-/O-Glykosylierung durch – ohne schützende Glykane und Sialinsäuren wird das EPO im Körper extrem rasch abgebaut und ausgeschieden.",
+              correct: true,
+              feedback: "Exakt diagnostiziert! Prokaryoten wie E. coli fehlen ER und Golgi-Apparat für komplexe menschliche Glykosylierung. Deshalb müssen Glykoprotein-Medikamente wie EPO oder Antikörper in eukaryotischen Säugerzellen (meist CHO-Zellen) hergestellt werden."
+            },
+            {
+              letter: "C",
+              text: "Bakterien hängen zu viel Kern-Fucose an das EPO, wodurch es sofort verklumpt.",
+              correct: false,
+              feedback: "Umgekehrt: E. coli fehlt der eukaryotische Glykosylierungsapparat für menschliche N-Glykane und Kern-Fucose. Zudem war Kern-Fucose der Schalter bei IgG1-Antikörpern, nicht das Hauptproblem bei bakteriellem EPO."
+            },
+            {
+              letter: "D",
+              text: "EPO aus Bakterien löst im Blut sofort eine AB0-Blutgruppen-Agglutination aus.",
+              correct: false,
+              feedback: "Nein – das AB0-System betrifft spezielle Endzucker (GalNAc/Gal) auf Erythrozyten. Bakterielles EPO trägt gar keine menschlichen AB0-Zucker."
+            }
+          ],
+          deepNote: "In der Praxis stammen heute über 70 % aller zugelassenen therapeutischen Glykoproteine aus <strong>CHO-Zellen</strong> (Chinese Hamster Ovary), weil diese menschlich-ähnliche N-Glykosylierungen mit Sialinsäure-Kappen erzeugen können."
+        },
+        {
+          id: "diag2",
+          badge: "Fallstudie 2 · Dopinganalytik (IEF-Gel)",
+          title: "Doping-Detektiv im Labor",
+          scenario: "Bei einer isoelektrischen Fokussierung (IEF) wandern Proteine in einem pH-Gradienten im elektrischen Feld bis zu dem pH-Wert, an dem ihre Gesamtladung null ist (isoelektrischer Punkt pI). Links befindet sich der saure Bereich beim Pluspol (Anode), rechts der basischere Bereich beim Minuspol (Kathode). Vergleiche Spur A und Spur B unten: Welche EPO-Probe trägt im Schnitt MEHR Sialinsäure-Reste?",
+          hasGelSvg: true,
+          hints: [
+            "Tipp 1: Welche elektrische Ladung trägt jede Sialinsäure (Neu5Ac) bei physiologischem pH-Wert?",
+            "Tipp 2: Je mehr negativ geladene –COO⁻-Gruppen ein Molekül hat, desto stärker wird es vom Pluspol (Anode, links im sauren Bereich) angezogen bzw. desto niedriger ist sein pI."
+          ],
+          options: [
+            {
+              letter: "A",
+              text: "Probe A (Banden weiter links, Richtung saurer Anode / niedrigerer pI)",
+              correct: true,
+              feedback: "Volltreffer! Jede zusätzliche Sialinsäure bringt eine saure Carboxylatgruppe (–COO⁻, pKₐ ≈ 2,6) mit. Dadurch wird das Glykoprotein stärker negativ geladen, sein isoelektrischer Punkt sinkt und die Banden wandern weiter nach links in den sauren Bereich Richtung Pluspol (Anode)."
+            },
+            {
+              letter: "B",
+              text: "Probe B (Banden weiter rechts, Richtung basischer Kathode / höherer pI)",
+              correct: false,
+              feedback: "Genau umgekehrt: Rechts (bei höherem pH-Wert) liegen die weniger sauren Moleküle mit WENIGER negativ geladenen Sialinsäure-Resten (typisch z. B. für klassisches rekombinantes Epoetin im Vergleich zu stärker sialyliertem Darbepoetin)."
+            },
+            {
+              letter: "C",
+              text: "Beide Proben tragen gleich viele Sialinsäuren, weil Zucker elektrisch ungeladen sind.",
+              correct: false,
+              feedback: "Achtung – genau das ist der häufigste Irrtum! Neutrale Zucker wie Glucose oder Galactose sind zwar ungeladen, aber Sialinsäure (Neu5Ac) ist eine Zuckersäure mit einer negativ geladenen Carboxylatgruppe (–COO⁻)."
+            },
+            {
+              letter: "D",
+              text: "Das lässt sich aus einem IEF-Gel nicht ablesen, weil nur die Molekülmasse getrennt wird.",
+              correct: false,
+              feedback: "Verwechslung mit der SDS-PAGE! Bei der isoelektrischen Fokussierung (IEF) erfolgt die Trennung gezielt nach der elektrischen Ladung (isoelektrischer Punkt pI), nicht nach der Größe."
+            }
+          ],
+          deepNote: "Genau dieses Prinzip nutzte die Welt-Anti-Doping-Agentur (WADA) seit den Olympischen Spielen 2000 in Sydney: Körpereigenes EPO, rekombinantes Epoetin und hyperglykosyliertes Darbepoetin alfa erzeugen jeweils charakteristische Bandenmuster („Isoformen“) im IEF-Gel."
+        },
+        {
+          id: "diag3",
+          badge: "Fallstudie 3 · Onkologie & Glyko-Engineering",
+          title: "Krebs-Antikörper optimieren",
+          scenario: "Ein Forschungsteam entwickelt einen therapeutischen IgG1-Antikörper gegen eine Leukämie-Form. Der Antikörper bindet bereits hervorragend an die Tumorzellen, aber die Natürlichen Killerzellen (NK-Zellen) zerstören die markierten Tumorzellen noch zu schwach. Welche gezielte Modifikation am Asn297-Glykan im Fc-Stamm führt zum größten Durchbruch?",
+          hasGelSvg: false,
+          hints: [
+            "Tipp 1: Erinnere dich an Modul 3 (Fall 2: IgG1-Antikörper). Welches rote Dreieck bremst den FcγRIIIa-Rezeptor der NK-Zelle aus?",
+            "Tipp 2: Das Verfahren nennt sich „Afucosylierung“ – dabei wird ein ganz bestimmter 6-Desoxyzucker weggelassen."
+          ],
+          options: [
+            {
+              letter: "A",
+              text: "Alle Glykane vollständig entfernen (Deglykosylierung an Asn297), damit die NK-Zelle direkt ans Protein kommt.",
+              correct: false,
+              feedback: "Überraschenderweise genau falsch! Fehlt das gesamte Asn297-Glykan, kollabiert die räumliche Öffnung der Fc-Domäne – der Antikörper verliert seine Bindungsfähigkeit an NK-Zell-Rezeptoren nahezu vollständig."
+            },
+            {
+              letter: "B",
+              text: "Die einzelne Kern-Fucose am Asn297-Glykan entfernen (Afucosylierung), um die sterische Hinderung aufzuheben.",
+              correct: true,
+              feedback: "Perfekte Diagnose! Ohne die rote Kern-Fucose entfällt die sterische Blockade am FcγRIIIa-Rezeptor der NK-Zelle. Die Bindungsaffinität steigt um etwa das 50-Fache und verstärkt die Tumorzell-Zerstörung (ADCC) dramatisch."
+            },
+            {
+              letter: "C",
+              text: "Möglichst viele zusätzliche GalNAc-Reste (Blutgruppe A) anhängen.",
+              correct: false,
+              feedback: "Das wäre gefährlich und wirkungslos für NK-Zellen: Fremde Blutgruppen-Zucker könnten unerwünschte Immunreaktionen durch körpereigene Anti-A-Antikörper auslösen."
+            },
+            {
+              letter: "D",
+              text: "Asparagin-297 durch Prolin ersetzen, damit das Sequon stabiler wird.",
+              correct: false,
+              feedback: "Doppelt ungünstig: Ohne Asparagin gibt es gar keine N-Glykosylierung mehr, und Prolin würde die lokale Peptidkette zusätzlich starr abknicken."
+            }
+          ],
+          deepNote: "Klinisch erfolgreich umgesetzt wurde dieses Glyko-Engineering u. a. beim zugelassenen Anti-CD20-Antikörper <strong>Obinutuzumab</strong> (hergestellt in gentechnisch veränderten CHO-Zellen mit reduzierter FUT8-Aktivität)."
+        }
+      ],
+
+      // 14 Glossar-Begriffe (A–Z)
+      glossary: [
+        {
+          term: "ADCC (Antikörperabhängige zellvermittelte Zytotoxizität)",
+          def: "Immunmechanismus, bei dem IgG-Antikörper eine Zielzelle (z. B. Tumorzelle) markieren und über ihren Fc-Stamm Natürliche Killerzellen (NK-Zellen) anlocken, die die markierte Zelle zerstören."
+        },
+        {
+          term: "Afucosylierung",
+          def: "Gezieltes Weglassen der einzelnen Kern-Fucose am Asn297-N-Glykan eines IgG1-Antikörpers. Hebt eine sterische Hinderung auf und steigert die Bindung an NK-Zellen um das ~50-Fache."
+        },
+        {
+          term: "Asialoglykoprotein-Rezeptor (ASGPR)",
+          def: "Zuckerbindendes Rezeptorprotein auf Leberzellen, das freiliegende Galactose-Enden an gealterten Blutproteinen erkennt und deren raschen Abbau (Clearance) einleitet."
+        },
+        {
+          term: "CHO-Zellen",
+          def: "Chinese Hamster Ovary Zellen – robuste Säugerzelllinien, die in der Biotechnologie standardmäßig zur Produktion menschlich glykosylierter Arzneimittel (z. B. EPO, Antikörper) eingesetzt werden."
+        },
+        {
+          term: "Epitop",
+          def: "Konkreter Oberflächenbereich eines Antigens (z. B. eines Virusproteins), an dem ein Antikörper nach dem Schlüssel-Schloss-Prinzip binden kann."
+        },
+        {
+          term: "Glykan",
+          def: "Allgemeine Bezeichnung für eine lineare oder verzweigte Kette aus kovalent verknüpften Monosacchariden (Oligo- oder Polysaccharid), oft gebunden an Proteine oder Lipide."
+        },
+        {
+          term: "Glykoprotein",
+          def: "Ein Protein, das eine oder mehrere kovalent gebundene Zuckerketten (Glykane) trägt. Über die Hälfte aller menschlichen Proteine sind Glykoproteine."
+        },
+        {
+          term: "Glykosylierung (N- und O-verknüpft)",
+          def: "Enzymatische Anheftung von Glykanen an Proteine. Bei der N-Glykosylierung bindet der Zucker an die Amidgruppe von Asparagin (im Sequon Asn–X–Ser/Thr), bei der O-Glykosylierung an die OH-Gruppe von Serin oder Threonin."
+        },
+        {
+          term: "Glykosyltransferase",
+          def: "Enzym, das einen aktivierten Zuckerbaustein gezielt auf ein Zielmolekül überträgt (z. B. A- und B-Transferase beim AB0-System oder FUT8 für Kern-Fucose)."
+        },
+        {
+          term: "Isoelektrische Fokussierung (IEF)",
+          def: "Elektrophorese-Verfahren in einem pH-Gradienten, das Proteine nach ihrer elektrischen Ladung (isoelektrischer Punkt pI) trennt – ideal zum Nachweis unterschiedlicher Sialinsäure-Gehalte bei EPO."
+        },
+        {
+          term: "Posttranslationale Modifikation (PTM)",
+          def: "Chemische Veränderung eines Proteins nach der Translation am Ribosom (z. B. Glykosylierung, Phosphorylierung). Sie erweitert die Funktionsvielfalt der Proteine enorm."
+        },
+        {
+          term: "Sequon",
+          def: "Kurze Aminosäure-Erkennungssequenz für die N-Glykosylierung: Asn–X–Ser oder Asn–X–Thr, wobei X jede Aminosäure außer Prolin (Pro) sein darf."
+        },
+        {
+          term: "Sialinsäure (Neu5Ac)",
+          def: "N-Acetylneuraminsäure – eine 9-C-Zuckersäure (pKₐ ≈ 2,6), die bei pH 7,4 negativ geladen (–COO⁻) ist und als schützende Endkappe auf vielen menschlichen Glykanen sitzt."
+        },
+        {
+          term: "SNFG (Symbol Nomenclature for Glycans)",
+          def: "Weltweit standardisiertes Farb- und Formensystem zur übersichtlichen Darstellung von Monosacchariden (z. B. blaues Quadrat = GlcNAc, violette Raute = Sialinsäure)."
+        }
+      ]
+    };
+
+    /* ========================================================================
+       2. ANWENDUNGSZUSTAND (STATE) & FORTSCHRITT
+       ======================================================================== */
+    const state = {
+      level: "basis", // "basis" | "deep"
+      activeTab: "mod1",
+      selectedSugar: "GlcNAc",
+      exploredSugars: new Set(["GlcNAc"]),
+
+      // Modul 1B Sequon
+      activeSeqId: "intro",
+      foundSequons: { intro: new Set(), igg: new Set(), epo: new Set() },
+      seqHintVisible: false,
+
+      // Modul 2 AB0
+      aboPhenotype: "0",
+      aboVisited: new Set(["0"]),
+      transfusionTested: false,
+
+      // Modul 3 Schalter-Labor
+      activeCaseId: "epo",
+      switchModified: false,
+      casesToggled: new Set(),
+
+      // Modul 4 Diagnose
+      diagSolved: {}, // { diag1: true/false }
+      diagSelected: {}, // { diag1: optionIndex }
+      diagHintStep: { diag1: 0, diag2: 0, diag3: 0 }
+    };
+
+    /* ========================================================================
+       3. HILFSFUNKTIONEN: SNFG-SVG-GENERATOR & STRUKTURFORMELN
+       ======================================================================== */
+    function snfgIconSVG(sugarId, size = 34) {
+      const stroke = "#0f172a";
+      const sw = 2;
+      switch (sugarId) {
+        case "GlcNAc":
+          return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="6" y="6" width="28" height="28" rx="2" fill="#0072BC" stroke="${stroke}" stroke-width="${sw}"/>
+          </svg>`;
+        case "GalNAc":
+          return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="6" y="6" width="28" height="28" rx="2" fill="#FFD400" stroke="${stroke}" stroke-width="${sw}"/>
+          </svg>`;
+        case "Man":
+          return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="14" fill="#00A651" stroke="${stroke}" stroke-width="${sw}"/>
+          </svg>`;
+        case "Gal":
+          return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="14" fill="#FFD400" stroke="${stroke}" stroke-width="${sw}"/>
+          </svg>`;
+        case "Fuc":
+          return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true">
+            <polygon points="20,5 35,33 5,33" fill="#ED1C24" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+          </svg>`;
+        case "Neu5Ac":
+          return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true">
+            <polygon points="20,4 36,20 20,36 4,20" fill="#A54399" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+          </svg>`;
+        default:
+          return "";
+      }
+    }
+
+    /**
+     * Erzeugt saubere, didaktisch klare schematische Haworth-Strukturformeln (SVG)
+     * mit farblich hervorgehobener funktioneller Schlüsselgruppe für jeden der 6 Zucker.
+     */
+    function sugarStructureSVG(sugarId) {
+      const hl = "#dc2626"; // Hervorhebung Schlüsselgruppe
+      const hlBg = "#fef2f2";
+      const bond = "#1e293b";
+
+      // Gemeinsamer Pyranose-Ring für D-Hexosen (GlcNAc, GalNAc, Man, Gal)
+      // Ecken: C5(95,88), O(170,66), C1(238,108), C2(210,148), C3(122,148), C4(78,118)
+      if (["GlcNAc", "GalNAc", "Man", "Gal"].includes(sugarId)) {
+        const isGal = sugarId === "Gal" || sugarId === "GalNAc";
+        const isNAc = sugarId === "GlcNAc" || sugarId === "GalNAc";
+        const isMan = sugarId === "Man";
+
+        return `
+        <svg width="340" height="215" viewBox="0 0 340 215" role="img" aria-label="Strukturformel von ${sugarId}">
+          <rect x="2" y="2" width="336" height="211" rx="10" fill="#ffffff"/>
+          <!-- Pyranose-Ring -->
+          <polygon points="95,88 175,68 236,108 208,148 122,148 76,118" fill="#f8fafc" stroke="${bond}" stroke-width="2.3" stroke-linejoin="round"/>
+          <!-- Dickere vordere Bindung (Haworth-Perspektive) -->
+          <line x1="122" y1="148" x2="208" y2="148" stroke="${bond}" stroke-width="4" stroke-linecap="round"/>
+
+          <!-- Ring-Sauerstoff -->
+          <circle cx="175" cy="68" r="13" fill="#ffffff"/>
+          <text x="175" y="73" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1">O</text>
+
+          <!-- C-Nummern dezent im Ring -->
+          <text x="220" y="112" font-size="10" fill="#64748b" font-weight="700">C1</text>
+          <text x="195" y="141" font-size="10" fill="#64748b" font-weight="700">C2</text>
+          <text x="126" y="141" font-size="10" fill="#64748b" font-weight="700">C3</text>
+          <text x="86" y="121" font-size="10" fill="#64748b" font-weight="700">C4</text>
+          <text x="103" y="96" font-size="10" fill="#64748b" font-weight="700">C5</text>
+
+          <!-- C6 (-CH2OH nach oben an C5) -->
+          <line x1="95" y1="88" x2="95" y2="48" stroke="${bond}" stroke-width="2"/>
+          <text x="95" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="${bond}">CH₂OH</text>
+          <text x="64" y="42" font-size="10" fill="#64748b">C6</text>
+
+          <!-- C1 (-OH) -->
+          <line x1="236" y1="108" x2="270" y2="108" stroke="${bond}" stroke-width="2"/>
+          <text x="275" y="113" font-size="13" font-weight="700" fill="${bond}">OH</text>
+
+          <!-- C3 (-OH nach oben) -->
+          <line x1="122" y1="148" x2="122" y2="115" stroke="${bond}" stroke-width="2"/>
+          <text x="122" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="${bond}">HO</text>
+
+          <!-- C4 (-OH oben bei Gal/GalNAc, unten bei GlcNAc/Man) -->
+          ${isGal ? `
+            <rect x="16" y="64" width="54" height="24" rx="6" fill="${hlBg}" stroke="${hl}" stroke-width="1.5"/>
+            <line x1="76" y1="118" x2="62" y2="88" stroke="${hl}" stroke-width="2.4"/>
+            <text x="43" y="81" text-anchor="middle" font-size="13" font-weight="800" fill="${hl}">HO ↑</text>
+          ` : `
+            <line x1="76" y1="118" x2="62" y2="152" stroke="${bond}" stroke-width="2"/>
+            <text x="58" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="${bond}">HO</text>
+          `}
+
+          <!-- C2-Substituent -->
+          ${isNAc ? `
+            <line x1="208" y1="148" x2="208" y2="174" stroke="${hl}" stroke-width="2.6"/>
+            <rect x="148" y="174" width="128" height="28" rx="7" fill="${hlBg}" stroke="${hl}" stroke-width="1.8"/>
+            <text x="212" y="193" text-anchor="middle" font-size="13" font-weight="800" fill="${hl}">–NH–CO–CH₃</text>
+          ` : isMan ? `
+            <line x1="208" y1="148" x2="208" y2="112" stroke="${hl}" stroke-width="2.6"/>
+            <rect x="180" y="86" width="58" height="24" rx="6" fill="${hlBg}" stroke="${hl}" stroke-width="1.8"/>
+            <text x="209" y="103" text-anchor="middle" font-size="13" font-weight="800" fill="${hl}">OH ↑</text>
+          ` : `
+            <line x1="208" y1="148" x2="208" y2="178" stroke="${bond}" stroke-width="2"/>
+            <text x="208" y="194" text-anchor="middle" font-size="13" font-weight="700" fill="${bond}">OH</text>
+          `}
+        </svg>`;
+      }
+
+      // L-Fucose (6-Desoxy-L-galactose)
+      if (sugarId === "Fuc") {
+        return `
+        <svg width="340" height="215" viewBox="0 0 340 215" role="img" aria-label="Strukturformel von L-Fucose">
+          <rect x="2" y="2" width="336" height="211" rx="10" fill="#ffffff"/>
+          <!-- L-Pyranose-Ring (O oben links, C5 oben rechts mit CH3 nach unten) -->
+          <polygon points="106,68 186,88 228,118 198,148 112,148 80,108" fill="#f8fafc" stroke="${bond}" stroke-width="2.3" stroke-linejoin="round"/>
+          <line x1="112" y1="148" x2="198" y2="148" stroke="${bond}" stroke-width="4" stroke-linecap="round"/>
+
+          <circle cx="106" cy="68" r="13" fill="#ffffff"/>
+          <text x="106" y="73" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1">O</text>
+
+          <text x="90" y="112" font-size="10" fill="#64748b" font-weight="700">C1</text>
+          <text x="115" y="141" font-size="10" fill="#64748b" font-weight="700">C2</text>
+          <text x="180" y="141" font-size="10" fill="#64748b" font-weight="700">C3</text>
+          <text x="205" y="121" font-size="10" fill="#64748b" font-weight="700">C4</text>
+          <text x="170" y="97" font-size="10" fill="#64748b" font-weight="700">C5</text>
+
+          <!-- C6 Methylgruppe (hervorgehoben: kein OH!) -->
+          <line x1="186" y1="88" x2="215" y2="54" stroke="${hl}" stroke-width="2.6"/>
+          <rect x="210" y="26" width="114" height="32" rx="7" fill="${hlBg}" stroke="${hl}" stroke-width="1.8"/>
+          <text x="267" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="${hl}">–CH₃ (C6)</text>
+          <text x="267" y="54" text-anchor="middle" font-size="10" font-weight="700" fill="${hl}">kein –OH!</text>
+
+          <!-- Übrige OH-Gruppen -->
+          <line x1="80" y1="108" x2="48" y2="108" stroke="${bond}" stroke-width="2"/>
+          <text x="22" y="113" font-size="13" font-weight="700" fill="${bond}">HO</text>
+
+          <line x1="112" y1="148" x2="112" y2="178" stroke="${bond}" stroke-width="2"/>
+          <text x="112" y="194" text-anchor="middle" font-size="13" font-weight="700" fill="${bond}">OH</text>
+
+          <line x1="198" y1="148" x2="198" y2="178" stroke="${bond}" stroke-width="2"/>
+          <text x="198" y="194" text-anchor="middle" font-size="13" font-weight="700" fill="${bond}">OH</text>
+
+          <line x1="228" y1="118" x2="262" y2="118" stroke="${bond}" stroke-width="2"/>
+          <text x="267" y="123" font-size="13" font-weight="700" fill="${bond}">OH</text>
+
+          <text x="170" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">L-Konfiguration (6-Desoxyzucker)</text>
+        </svg>`;
+      }
+
+      // Neu5Ac (Sialinsäure, 9-C-Keto-Säure mit -COO- bei pH 7,4)
+      return `
+      <svg width="340" height="215" viewBox="0 0 340 215" role="img" aria-label="Strukturformel von Sialinsäure Neu5Ac">
+        <rect x="2" y="2" width="336" height="211" rx="10" fill="#ffffff"/>
+        <!-- 6er-Pyranose-Ring (C2 bis C6 + O) -->
+        <polygon points="108,92 178,72 232,112 204,152 128,152 92,122" fill="#faf5ff" stroke="${bond}" stroke-width="2.3" stroke-linejoin="round"/>
+        <line x1="128" y1="152" x2="204" y2="152" stroke="${bond}" stroke-width="4" stroke-linecap="round"/>
+
+        <circle cx="178" cy="72" r="13" fill="#ffffff"/>
+        <text x="178" y="77" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1">O</text>
+
+        <text x="215" y="116" font-size="10" fill="#64748b" font-weight="700">C2</text>
+        <text x="192" y="145" font-size="10" fill="#64748b" font-weight="700">C3</text>
+        <text x="131" y="145" font-size="10" fill="#64748b" font-weight="700">C4</text>
+        <text x="100" y="125" font-size="10" fill="#64748b" font-weight="700">C5</text>
+        <text x="114" y="100" font-size="10" fill="#64748b" font-weight="700">C6</text>
+
+        <!-- Hervorgehobene Carboxylatgruppe an C2 (C1: -COO-) -->
+        <line x1="232" y1="112" x2="255" y2="82" stroke="#9333ea" stroke-width="2.8"/>
+        <rect x="242" y="42" width="88" height="42" rx="8" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2"/>
+        <text x="286" y="61" text-anchor="middle" font-size="15" font-weight="900" fill="#6b21a8">–COO⁻</text>
+        <text x="286" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#7e22ce">pH 7,4: negativ!</text>
+
+        <!-- Anomeres OH an C2 -->
+        <line x1="232" y1="112" x2="262" y2="132" stroke="${bond}" stroke-width="2"/>
+        <text x="267" y="138" font-size="12" font-weight="700" fill="${bond}">OH</text>
+
+        <!-- Glycerol-Seitenkette C7-C8-C9 an C6 -->
+        <line x1="108" y1="92" x2="88" y2="54" stroke="${bond}" stroke-width="2"/>
+        <rect x="10" y="20" width="142" height="32" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+        <text x="81" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="${bond}">(CHOH)₂–CH₂OH</text>
+        <text x="81" y="47" text-anchor="middle" font-size="9.5" fill="#64748b">C7–C8–C9 Seitenkette</text>
+
+        <!-- Acetamidogruppe an C5 -->
+        <line x1="92" y1="122" x2="62" y2="146" stroke="${bond}" stroke-width="2"/>
+        <text x="48" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="${bond}">AcHN</text>
+
+        <!-- OH an C4 -->
+        <line x1="128" y1="152" x2="128" y2="180" stroke="${bond}" stroke-width="2"/>
+        <text x="128" y="195" text-anchor="middle" font-size="12" font-weight="700" fill="${bond}">OH</text>
+      </svg>`;
+    }
+
+    /* ========================================================================
+       4. MODUL-HILFEBOXEN RENDERN
+       ======================================================================== */
+    function renderAllHelpBoxes() {
+      const sourceMap = Object.fromEntries(GLYKO_DATA.sources.map(s => [s.id, s]));
+      Object.entries(GLYKO_DATA.moduleHelp).forEach(([modKey, info]) => {
+        const container = document.getElementById(`help-${modKey}`);
+        if (!container) return;
+        const linksHtml = info.sourceIds
+          .map(id => sourceMap[id])
+          .filter(Boolean)
+          .map(s => `<li><a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.title} ↗</a></li>`)
+          .join("");
+
+        container.innerHTML = `
+          <details class="help-accordion">
+            <summary>
+              <span class="help-summary-left">
+                <span>💡</span>
+                <span>${info.title}</span>
+              </span>
+              <span class="help-chevron" aria-hidden="true">▼</span>
+            </summary>
+            <div class="help-body">
+              <div class="help-col">
+                <h4>Alltagsanalogie</h4>
+                <p>${info.analogy}</p>
+              </div>
+              <div class="help-col">
+                <h4>Was lerne ich hier?</h4>
+                <ul>${info.learn.map(item => `<li>${item}</li>`).join("")}</ul>
+              </div>
+              <div class="help-col">
+                <h4>Bedienung &amp; Quellen</h4>
+                <p style="margin-bottom:8px;">${info.tips}</p>
+                <ul>${linksHtml}</ul>
+              </div>
+            </div>
+          </details>
+        `;
+      });
+    }
+
+    /* ========================================================================
+       5. MODUL 1: SNFG-GALERIE & SEQUON-SCANNER
+       ======================================================================== */
+    function renderSnfgGallery() {
+      const el = document.getElementById("snfgGallery");
+      el.innerHTML = GLYKO_DATA.monosaccharides.map(s => `
+        <button type="button" class="snfg-tile ${state.selectedSugar === s.id ? "active" : ""}" data-sugar-id="${s.id}">
+          ${snfgIconSVG(s.id, 38)}
+          <span class="snfg-abbr">${s.abbr}</span>
+          <span class="snfg-name-small">${s.name}</span>
+        </button>
+      `).join("");
+
+      el.querySelectorAll(".snfg-tile").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedSugar = btn.dataset.sugarId;
+          state.exploredSugars.add(state.selectedSugar);
+          renderSnfgGallery();
+          renderSugarDetail();
+          updateProgress();
+        });
+      });
+    }
+
+    function renderSugarDetail() {
+      const sugar = GLYKO_DATA.monosaccharides.find(s => s.id === state.selectedSugar);
+      const container = document.getElementById("sugarDetailView");
+      container.innerHTML = `
+        <div class="sugar-detail-head">
+          ${snfgIconSVG(sugar.id, 46)}
+          <div>
+            <h3>${sugar.name} (${sugar.abbr})</h3>
+            <span class="sugar-formula-tag">Summenformel: ${sugar.formula}</span>
+          </div>
+        </div>
+        <span class="key-group-pill">Schlüsselmerkmal: ${sugar.keyGroup}</span>
+        <div class="structure-box">
+          ${sugarStructureSVG(sugar.id)}
+          <div class="structure-caption">${sugar.caption}</div>
+        </div>
+        <p style="margin:0; font-size:0.93rem;">
+          <strong>Rolle im Körper:</strong> ${sugar.roleBasis}
+        </p>
+        <div class="deep-box">
+          <div class="deep-label">Vertiefung · Strukturchemie (WPG / Matura)</div>
+          <div>${sugar.deepText}</div>
+        </div>
+      `;
+    }
+
+    // Hilfsfunktion: Berechnet alle gültigen N-Glykosylierungs-Indizes einer Sequenz
+    function getValidSequonIndices(seq) {
+      const valid = [];
+      for (let i = 0; i <= seq.length - 3; i++) {
+        if (seq[i] === "N" && seq[i + 1] !== "P" && (seq[i + 2] === "S" || seq[i + 2] === "T")) {
+          valid.push(i);
+        }
+      }
+      return valid;
+    }
+
+    function renderSequonTabs() {
+      const container = document.getElementById("seqTabButtons");
+      container.innerHTML = GLYKO_DATA.sequons.map(item => `
+        <button type="button" class="seq-tab-btn ${state.activeSeqId === item.id ? "active" : ""}" data-seq-id="${item.id}">
+          ${item.label}
+        </button>
+      `).join("");
+
+      container.querySelectorAll(".seq-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeSeqId = btn.dataset.seqId;
+          state.seqHintVisible = false;
+          renderSequonTabs();
+          renderPeptideStrip();
+          setSeqFeedback("Wähle eine Aminosäure-Kachel aus, um sie als mögliche N-Glykosylierungsstelle zu prüfen.", "");
+        });
+      });
+    }
+
+    function renderPeptideStrip() {
+      const seqObj = GLYKO_DATA.sequons.find(s => s.id === state.activeSeqId);
+      const validIndices = getValidSequonIndices(seqObj.seq);
+      const foundSet = state.foundSequons[seqObj.id];
+
+      document.getElementById("seqDescription").textContent = seqObj.desc;
+      document.getElementById("seqCounter").textContent =
+        `Gefundene N-Glykan-Stellen: ${foundSet.size} / ${validIndices.length}`;
+
+      const strip = document.getElementById("peptideStrip");
+      strip.innerHTML = seqObj.seq.split("").map((aa, idx) => {
+        const aaName = GLYKO_DATA.aminoAcids[aa] || aa;
+        const isFound = foundSet.has(idx);
+        return `
+          <button type="button" class="aa-tile ${isFound ? "aa-found" : ""}" data-idx="${idx}" title="Position ${idx + 1}: ${aa} (${aaName})">
+            ${isFound ? `<span class="aa-glycan-tag">■ Glykan</span>` : ""}
+            <span class="aa-letter">${aa}</span>
+            <span class="aa-pos">${idx + 1}</span>
+          </button>
+        `;
+      }).join("");
+
+      strip.querySelectorAll(".aa-tile").forEach(btn => {
+        btn.addEventListener("click", () => handleSequonClick(Number(btn.dataset.idx), btn));
+      });
+    }
+
+    function setSeqFeedback(html, type) {
+      const box = document.getElementById("seqFeedback");
+      box.className = "feedback-box" + (type ? " " + type : "");
+      box.innerHTML = html;
+    }
+
+    function handleSequonClick(idx, tileEl) {
+      const seqObj = GLYKO_DATA.sequons.find(s => s.id === state.activeSeqId);
+      const seq = seqObj.seq;
+      const aa = seq[idx];
+      const aaName = GLYKO_DATA.aminoAcids[aa] || aa;
+      const pos = idx + 1;
+
+      // Kurzfristiges visuelles Feedback zurücksetzen (außer bereits gefundene)
+      document.querySelectorAll("#peptideStrip .aa-tile").forEach(el => {
+        el.classList.remove("aa-wrong", "aa-warn");
+      });
+
+      if (aa === "N") {
+        const next1 = seq[idx + 1];
+        const next2 = seq[idx + 2];
+
+        if (!next1 || !next2) {
+          tileEl.classList.add("aa-warn");
+          setSeqFeedback(
+            `<strong>Position ${pos} (Asn): Zu nahe am Kettenende!</strong> Für das 3er-Sequon <em>Asn–X–Ser/Thr</em> fehlen hier noch Aminosäuren dahinter.`,
+            "warn"
+          );
+          return;
+        }
+
+        if (next1 === "P") {
+          tileEl.classList.add("aa-warn");
+          setSeqFeedback(
+            `<strong>Prolin-Falle bei Position ${pos} (${aa}–${next1}–${next2})!</strong> Obwohl an Position +2 ein ${GLYKO_DATA.aminoAcids[next2]} (${next2}) steht, blockiert der starre 5er-Ring von <strong>Prolin (P)</strong> an Position X die Peptidkette sterisch – das Enzym kann hier kein N-Glykan anknüpfen.`,
+            "warn"
+          );
+          return;
+        }
+
+        if (next2 === "S" || next2 === "T") {
+          state.foundSequons[seqObj.id].add(idx);
+          renderPeptideStrip();
+          const validCount = getValidSequonIndices(seq).length;
+          const allFound = state.foundSequons[seqObj.id].size === validCount;
+          setSeqFeedback(
+            `<strong>✓ Volltreffer bei Position ${pos} (${aa}–${next1}–${next2})!</strong> Asparagin (N) steht im gültigen Sequon <em>Asn–${GLYKO_DATA.aminoAcids[next1]}–${GLYKO_DATA.aminoAcids[next2]}</em> (ohne Prolin). Hier knüpft das Enzym im ER ein N-Glykan kovalent an die Amidgruppe.${allFound ? " <br><strong>🎉 Alle N-Glykosylierungsstellen dieser Sequenz gefunden!</strong>" : ""}`,
+            "ok"
+          );
+          updateProgress();
+          return;
+        }
+
+        tileEl.classList.add("aa-wrong");
+        setSeqFeedback(
+          `<strong>Fast! Position ${pos} ist zwar Asparagin (N), aber das Motiv (${aa}–${next1}–${next2}) passt nicht.</strong> An Position +2 steht <strong>${GLYKO_DATA.aminoAcids[next2]} (${next2})</strong> statt Serin (S) oder Threonin (T). Ohne die OH-Gruppe von S/T erkennt das Enzym die Stelle nicht.`,
+          "err"
+        );
+        return;
+      }
+
+      if (aa === "S" || aa === "T") {
+        tileEl.classList.add("aa-warn");
+        setSeqFeedback(
+          `<strong>Guter Gedanke, aber falsche Glykosylierungsart!</strong> Position ${pos} (${aaName}, ${aa}) trägt eine OH-Gruppe und ist das Ziel der <strong>O-Glykosylierung</strong>. Für <strong>N-Glykane</strong> musst du auf das <strong>Asparagin (N)</strong> zwei Positionen davor klicken!`,
+          "warn"
+        );
+        return;
+      }
+
+      if (aa === "P") {
+        tileEl.classList.add("aa-wrong");
+        setSeqFeedback(
+          `<strong>Position ${pos} ist Prolin (P).</strong> Prolin trägt nicht nur kein N-Glykan, sondern blockiert durch seine starre Ringstruktur sogar benachbarte Sequons!`,
+          "err"
+        );
+        return;
+      }
+
+      tileEl.classList.add("aa-wrong");
+      setSeqFeedback(
+        `<strong>Position ${pos} ist ${aaName} (${aa}).</strong> Diese Aminosäure-Seitenkette dient nicht als Andockstelle für N-Glykane. Suche gezielt nach <strong>N (Asparagin)</strong>!`,
+        "err"
+      );
+    }
+
+    /* ========================================================================
+       6. MODUL 2: AB0-BLUTGRUPPEN & TRANSFUSIONS-PRÜFFELD
+       ======================================================================== */
+    function renderAboVisual() {
+      const pheno = state.aboPhenotype;
+      const data = GLYKO_DATA.abo[pheno];
+
+      // Buttons und Enzym-Checkboxen synchronisieren
+      document.querySelectorAll("#aboPhenotypeBtns .abo-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.abo === pheno);
+      });
+      document.getElementById("chkEnzymeA").checked = (pheno === "A" || pheno === "AB");
+      document.getElementById("chkEnzymeB").checked = (pheno === "B" || pheno === "AB");
+
+      // Zwei Glykan-Ketten auf der Erythrozytenmembran:
+      // Bei 0: H + H | Bei A: A + A | Bei B: B + B | Bei AB: A + B
+      const leftType = (pheno === "A" || pheno === "AB") ? "A" : (pheno === "B" ? "B" : "0");
+      const rightType = (pheno === "B" || pheno === "AB") ? "B" : (pheno === "A" ? "A" : "0");
+
+      function drawChain(xBase, variant) {
+        const endSugar = variant === "A"
+          ? `<g class="anim-group">
+               <line x1="${xBase}" y1="108" x2="${xBase}" y2="56" stroke="#1e293b" stroke-width="2.6"/>
+               <text x="${xBase + 8}" y="86" font-size="10" fill="#475569" font-weight="700">α1-3</text>
+               <rect x="${xBase - 18}" y="30" width="36" height="36" rx="3" fill="#FFD400" stroke="#0f172a" stroke-width="2"/>
+               <text x="${xBase}" y="22" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">GalNAc (A)</text>
+             </g>`
+          : variant === "B"
+          ? `<g class="anim-group">
+               <line x1="${xBase}" y1="108" x2="${xBase}" y2="56" stroke="#1e293b" stroke-width="2.6"/>
+               <text x="${xBase + 8}" y="86" font-size="10" fill="#475569" font-weight="700">α1-3</text>
+               <circle cx="${xBase}" cy="48" r="18" fill="#FFD400" stroke="#0f172a" stroke-width="2"/>
+               <text x="${xBase}" y="22" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Gal (B)</text>
+             </g>`
+          : `<text x="${xBase}" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">(kein Endzucker)</text>`;
+
+        return `
+          <g>
+            <!-- Stamm: GlcNAc -> Gal + Fuc(α1-2) -->
+            <line x1="${xBase}" y1="212" x2="${xBase}" y2="112" stroke="#1e293b" stroke-width="2.6"/>
+            <line x1="${xBase}" y1="112" x2="${xBase - 46}" y2="112" stroke="#1e293b" stroke-width="2.4"/>
+
+            <!-- GlcNAc (blaues Quadrat) -->
+            <rect x="${xBase - 15}" y="156" width="30" height="30" rx="2" fill="#0072BC" stroke="#0f172a" stroke-width="2"/>
+            <text x="${xBase + 22}" y="176" font-size="10.5" fill="#334155" font-weight="700">GlcNAc</text>
+
+            <!-- Galactose des H-Antigens (gelber Kreis) -->
+            <circle cx="${xBase}" cy="112" r="16" fill="#FFD400" stroke="#0f172a" stroke-width="2"/>
+            <text x="${xBase + 22}" y="116" font-size="10.5" fill="#334155" font-weight="700">Gal</text>
+
+            <!-- Fucose des H-Antigens (rotes Dreieck) -->
+            <polygon points="${xBase - 54},96 ${xBase - 38},126 ${xBase - 70},126" fill="#ED1C24" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+            <text x="${xBase - 54}" y="140" text-anchor="middle" font-size="10.5" fill="#b91c1c" font-weight="700">Fuc (H)</text>
+
+            <!-- Variabler Endzucker -->
+            ${endSugar}
+          </g>
+        `;
+      }
+
+      document.getElementById("aboSvgContainer").innerHTML = `
+        <svg viewBox="0 0 520 265" role="img" aria-label="SNFG-Darstellung der Blutgruppe ${pheno}">
+          <rect x="0" y="0" width="520" height="265" fill="#ffffff"/>
+          <!-- Titel-Badge -->
+          <rect x="12" y="10" width="155" height="28" rx="8" fill="#fef2f2" stroke="#fecaca"/>
+          <text x="90" y="29" text-anchor="middle" font-size="13" font-weight="800" fill="#b91c1c">${data.name}</text>
+
+          ${drawChain(165, leftType)}
+          ${drawChain(380, rightType)}
+
+          <!-- Erythrozyten-Membran -->
+          <path d="M 10,224 Q 260,198 510,224 L 510,265 L 10,265 Z" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+          <text x="260" y="246" text-anchor="middle" font-size="13" font-weight="800" fill="#991b1b">
+            Membran des roten Blutkörperchens (Erythrozyt)
+          </text>
+        </svg>
+      `;
+
+      document.getElementById("aboPlasmaInfo").innerHTML = `
+        <div style="font-size:0.92rem;">
+          <strong>Aktive Enzyme:</strong> ${data.enzymeText}<br>
+          <strong>Zucker auf der Zelloberfläche:</strong> ${data.sugarSummary}<br>
+          <strong>Antikörper im Blutplasma:</strong> <span style="color:#b45309; font-weight:800;">${data.antibodies}</span>
+        </div>
+        <p style="margin:8px 0 0; font-size:0.87rem; color:#78350f;">${data.plasmaExplain}</p>
+      `;
+    }
+
+    function renderAboC2Comparison() {
+      // Klares Direktvergleichs-SVG zwischen GalNAc (A) und Gal (B) am C2-Atom
+      document.getElementById("aboC2CompareSvg").innerHTML = `
+        <svg viewBox="0 0 500 185" role="img" aria-label="Chemischer Vergleich GalNAc vs Galactose am C2-Atom">
+          <rect x="0" y="0" width="500" height="185" fill="#ffffff"/>
+          <!-- Trennlinie -->
+          <line x1="250" y1="12" x2="250" y2="174" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+          <!-- LINKS: GalNAc (Blutgruppe A) -->
+          <rect x="14" y="8" width="22" height="22" rx="2" fill="#FFD400" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="44" y="24" font-size="13" font-weight="800" fill="#0f172a">Blutgruppe A: GalNAc</text>
+
+          <polygon points="75,68 135,54 176,84 156,114 94,114 62,90" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="135" cy="54" r="10" fill="#ffffff"/>
+          <text x="135" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">O</text>
+          <text x="145" y="109" font-size="9.5" fill="#64748b" font-weight="700">C2</text>
+
+          <line x1="156" y1="114" x2="156" y2="138" stroke="#dc2626" stroke-width="2.6"/>
+          <rect x="88" y="138" width="136" height="30" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+          <text x="156" y="158" text-anchor="middle" font-size="13" font-weight="800" fill="#dc2626">–NH–CO–CH₃</text>
+
+          <!-- RECHTS: Galactose (Blutgruppe B) -->
+          <circle cx="276" cy="19" r="11" fill="#FFD400" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="295" y="24" font-size="13" font-weight="800" fill="#0f172a">Blutgruppe B: Galactose</text>
+
+          <polygon points="325,68 385,54 426,84 406,114 344,114 312,90" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="385" cy="54" r="10" fill="#ffffff"/>
+          <text x="385" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">O</text>
+          <text x="395" y="109" font-size="9.5" fill="#64748b" font-weight="700">C2</text>
+
+          <line x1="406" y1="114" x2="406" y2="138" stroke="#0284c7" stroke-width="2.6"/>
+          <rect x="366" y="138" width="80" height="30" rx="7" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+          <text x="406" y="158" text-anchor="middle" font-size="13" font-weight="800" fill="#0369a1">–OH</text>
+        </svg>
+      `;
+    }
+
+    function updateTransfusionCheck() {
+      const donor = document.getElementById("selDonor").value;
+      const recipient = document.getElementById("selRecipient").value;
+      const donorAntigens = GLYKO_DATA.abo[donor].antigens;
+
+      // Welche Antikörper hat der Empfänger?
+      const recAntibodies = [];
+      if (recipient === "0" || recipient === "B") recAntibodies.push("A");
+      if (recipient === "0" || recipient === "A") recAntibodies.push("B");
+
+      const conflicts = donorAntigens.filter(ag => recAntibodies.includes(ag));
+      const box = document.getElementById("transfusionResult");
+
+      if (conflicts.length === 0) {
+        box.className = "feedback-box ok";
+        const reason = donor === "0"
+          ? "Die Spender-Erythrozyten (Blutgruppe 0) tragen weder GalNAc (A) noch zusätzliche Galactose (B) – die Antikörper des Empfängers finden keinen Angriffspunkt."
+          : recipient === "AB"
+          ? "Der Empfänger (Blutgruppe AB) besitzt weder Anti-A- noch Anti-B-Antikörper im Plasma und verträgt daher Erythrozyten aller AB0-Gruppen."
+          : `Die Zucker auf den Spender-Erythrozyten (${donor}) stimmen mit den körpereigenen Strukturen des Empfängers (${recipient}) überein.`;
+        box.innerHTML = `<strong>✓ Verträglich (Transfusion möglich): Spender ${donor} ➔ Empfänger ${recipient}</strong><br>${reason}`;
+      } else {
+        box.className = "feedback-box err";
+        const conflictDesc = conflicts.map(c =>
+          c === "A" ? "Anti-A-Antikörper binden an GalNAc (A)" : "Anti-B-Antikörper binden an Galactose (B)"
+        ).join(" und ");
+        box.innerHTML = `<strong>⚠ Lebensgefährliche Unverträglichkeit (Agglutination): Spender ${donor} ➔ Empfänger ${recipient}</strong><br>Im Plasma des Empfängers passiert Folgendes: <strong>${conflictDesc}</strong>. Die gespendeten roten Blutkörperchen verklumpen und zerfallen (Hämolyse)!`;
+      }
+    }
+
+    /* ========================================================================
+       7. MODUL 3: MEDIZINISCHES GLYKO-SCHALTER-LABOR
+       ======================================================================== */
+    function renderCaseSelector() {
+      const container = document.getElementById("caseSelector");
+      container.innerHTML = Object.values(GLYKO_DATA.switchCases).map(c => `
+        <button type="button" class="case-card-btn ${state.activeCaseId === c.id ? "active" : ""}" data-case="${c.id}">
+          <span class="case-tag">${c.tag} ${state.casesToggled.has(c.id) ? "✓" : ""}</span>
+          <span class="case-name">${c.name}</span>
+          <span class="case-desc">${c.shortDesc}</span>
+        </button>
+      `).join("");
+
+      container.querySelectorAll(".case-card-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeCaseId = btn.dataset.case;
+          state.switchModified = false;
+          document.getElementById("glykoSwitchInput").checked = false;
+          renderCaseSelector();
+          renderLabCase();
+        });
+      });
+    }
+
+    function buildLabSvg(caseId, modified) {
+      // Fall 1: EPO & Leber-Rezeptor (ASGPR)
+      if (caseId === "epo") {
+        const epoShiftX = modified ? 158 : 0;
+        const neuOpacity = modified ? 0.14 : 1;
+        const neuShiftY = modified ? -44 : 0;
+        const galGlow = modified ? 'stroke="#dc2626" stroke-width="3.2"' : 'stroke="#0f172a" stroke-width="1.8"';
+
+        return `
+        <svg viewBox="0 0 680 330" role="img" aria-label="EPO Glyko-Schalter Visualisierung">
+          <rect x="0" y="0" width="680" height="330" fill="#ffffff"/>
+          <!-- Blutbahn Hintergrund -->
+          <rect x="10" y="10" width="465" height="310" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+          <text x="26" y="34" font-size="12" font-weight="800" fill="#64748b">BLUTBAHN</text>
+
+          <!-- Leberzelle rechts -->
+          <path d="M 495,12 L 668,12 L 668,318 L 495,318 Q 478,165 495,12 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+          <text x="588" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e">LEBERZELLE</text>
+          <text x="588" y="59" text-anchor="middle" font-size="11" fill="#b45309">(Abbau-Station)</text>
+
+          <!-- Asialoglykoprotein-Rezeptor (ASGPR) -->
+          <path d="M 492,126 L 448,126 Q 430,126 430,145 Q 430,164 448,164 L 462,164 L 462,152 L 448,152 Q 442,152 442,145 Q 442,138 448,138 L 492,138 Z" fill="#b45309"/>
+          <path d="M 492,188 L 448,188 Q 430,188 430,207 Q 430,226 448,226 L 462,226 L 462,214 L 448,214 Q 442,214 442,207 Q 442,200 448,200 L 492,200 Z" fill="#b45309"/>
+          <text x="578" y="168" text-anchor="middle" font-size="11.5" font-weight="800" fill="#78350f">ASGPR-Rezeptor</text>
+          <text x="578" y="185" text-anchor="middle" font-size="10.5" fill="#92400e">(erkennt freie</text>
+          <text x="578" y="200" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">Galactose!)</text>
+
+          <!-- Bewegliche EPO + Glykan Gruppe -->
+          <g class="anim-group" style="transform: translateX(${epoShiftX}px);">
+            <!-- EPO Proteinkern -->
+            <ellipse cx="95" cy="175" rx="56" ry="68" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+            <text x="95" y="170" text-anchor="middle" font-size="16" font-weight="900" fill="#1e3a8a">EPO</text>
+            <text x="95" y="188" text-anchor="middle" font-size="11" fill="#1e40af">Hormon-Protein</text>
+            <text x="95" y="203" text-anchor="middle" font-size="10" fill="#3b82f6">(Asn24/38/83)</text>
+
+            <!-- Glykan-Verbindungen -->
+            <line x1="151" y1="175" x2="215" y2="175" stroke="#334155" stroke-width="2.4"/>
+            <line x1="215" y1="175" x2="255" y2="145" stroke="#334155" stroke-width="2.4"/>
+            <line x1="215" y1="175" x2="255" y2="205" stroke="#334155" stroke-width="2.4"/>
+            <line x1="255" y1="145" x2="285" y2="145" stroke="#334155" stroke-width="2.4"/>
+            <line x1="255" y1="205" x2="285" y2="205" stroke="#334155" stroke-width="2.4"/>
+
+            <!-- GlcNAc-Stamm -->
+            <rect class="snfg-clickable" data-sugar="GlcNAc" x="158" y="164" width="22" height="22" rx="2" fill="#0072BC" stroke="#0f172a" stroke-width="1.8"/>
+            <!-- Mannose-Kern -->
+            <circle class="snfg-clickable" data-sugar="Man" cx="212" cy="175" r="12" fill="#00A651" stroke="#0f172a" stroke-width="1.8"/>
+            <circle class="snfg-clickable" data-sugar="Man" cx="240" cy="154" r="10" fill="#00A651" stroke="#0f172a" stroke-width="1.6"/>
+            <circle class="snfg-clickable" data-sugar="Man" cx="240" cy="196" r="10" fill="#00A651" stroke="#0f172a" stroke-width="1.6"/>
+
+            <!-- Antennen GlcNAc -->
+            <rect class="snfg-clickable" data-sugar="GlcNAc" x="247" y="135" width="18" height="18" rx="2" fill="#0072BC" stroke="#0f172a" stroke-width="1.6"/>
+            <rect class="snfg-clickable" data-sugar="GlcNAc" x="247" y="196" width="18" height="18" rx="2" fill="#0072BC" stroke="#0f172a" stroke-width="1.6"/>
+
+            <!-- Galactose (gelbe Kreise) -->
+            <circle class="snfg-clickable" data-sugar="Gal" cx="288" cy="145" r="13" fill="#FFD400" ${galGlow}/>
+            <circle class="snfg-clickable" data-sugar="Gal" cx="288" cy="205" r="13" fill="#FFD400" ${galGlow}/>
+
+            <!-- Abspaltbare Sialinsäuren (Neu5Ac) -->
+            <g class="anim-group" style="opacity:${neuOpacity}; transform: translate(26px, ${neuShiftY}px);">
+              <line x1="274" y1="145" x2="294" y2="145" stroke="#6b21a8" stroke-width="2.2"/>
+              <polygon class="snfg-clickable" data-sugar="Neu5Ac" points="309,130 324,145 309,160 294,145" fill="#A54399" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="309" y="123" text-anchor="middle" font-size="13" font-weight="900" fill="#7e22ce">−</text>
+
+              <line x1="274" y1="205" x2="294" y2="205" stroke="#6b21a8" stroke-width="2.2"/>
+              <polygon class="snfg-clickable" data-sugar="Neu5Ac" points="309,190 324,205 309,220 294,205" fill="#A54399" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="309" y="236" text-anchor="middle" font-size="13" font-weight="900" fill="#7e22ce">−</text>
+            </g>
+          </g>
+
+          <!-- Status-Banner unten -->
+          <rect x="26" y="274" width="430" height="34" rx="8" fill="${modified ? "#fef2f2" : "#ecfdf5"}" stroke="${modified ? "#fca5a5" : "#6ee7b7"}"/>
+          <text x="241" y="296" text-anchor="middle" font-size="12.5" font-weight="800" fill="${modified ? "#991b1b" : "#065f46"}">
+            ${modified ? "Galactose liegt frei → ASGPR dockt an → Abbau in ~10 Min.!" : "Sialinsäure (–) schirmt Galactose ab → keine Bindung → ~6 Std. aktiv"}
+          </text>
+        </svg>`;
+      }
+
+      // Fall 2: IgG1-Antikörper & NK-Zelle (FcγRIIIa)
+      if (caseId === "igg") {
+        const nkShiftX = modified ? -76 : 0;
+        const fucOpacity = modified ? 0 : 1;
+
+        return `
+        <svg viewBox="0 0 680 330" role="img" aria-label="IgG1 Antikörper Afucosylierung Visualisierung">
+          <rect x="0" y="0" width="680" height="330" fill="#ffffff"/>
+
+          <!-- IgG1 Fc-Domäne links -->
+          <rect x="22" y="42" width="138" height="242" rx="22" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.6"/>
+          <text x="91" y="84" text-anchor="middle" font-size="15" font-weight="900" fill="#1e3a8a">IgG1</text>
+          <text x="91" y="103" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">Fc-Stamm</text>
+          <text x="91" y="121" text-anchor="middle" font-size="11" fill="#3b82f6">(Cʜ2-Domäne)</text>
+          <rect x="40" y="156" width="102" height="28" rx="7" fill="#dbeafe" stroke="#60a5fa"/>
+          <text x="91" y="175" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">Asn297</text>
+
+          <!-- Asn297 N-Glykan -->
+          <line x1="160" y1="170" x2="255" y2="170" stroke="#334155" stroke-width="2.6"/>
+          <line x1="255" y1="170" x2="295" y2="132" stroke="#334155" stroke-width="2.4"/>
+          <line x1="255" y1="170" x2="295" y2="208" stroke="#334155" stroke-width="2.4"/>
+
+          <!-- Erstes & zweites GlcNAc -->
+          <rect class="snfg-clickable" data-sugar="GlcNAc" x="174" y="158" width="24" height="24" rx="2" fill="#0072BC" stroke="#0f172a" stroke-width="1.8"/>
+          <rect class="snfg-clickable" data-sugar="GlcNAc" x="210" y="158" width="24" height="24" rx="2" fill="#0072BC" stroke="#0f172a" stroke-width="1.8"/>
+
+          <!-- Mannose-Kern -->
+          <circle class="snfg-clickable" data-sugar="Man" cx="256" cy="170" r="12" fill="#00A651" stroke="#0f172a" stroke-width="1.8"/>
+          <circle class="snfg-clickable" data-sugar="Man" cx="288" cy="136" r="11" fill="#00A651" stroke="#0f172a" stroke-width="1.7"/>
+          <circle class="snfg-clickable" data-sugar="Man" cx="288" cy="204" r="11" fill="#00A651" stroke="#0f172a" stroke-width="1.7"/>
+
+          <!-- Antennen GlcNAc + Gal -->
+          <rect class="snfg-clickable" data-sugar="GlcNAc" x="308" y="126" width="20" height="20" rx="2" fill="#0072BC" stroke="#0f172a" stroke-width="1.6"/>
+          <rect class="snfg-clickable" data-sugar="GlcNAc" x="308" y="194" width="20" height="20" rx="2" fill="#0072BC" stroke="#0f172a" stroke-width="1.6"/>
+          <circle class="snfg-clickable" data-sugar="Gal" cx="348" cy="136" r="11" fill="#FFD400" stroke="#0f172a" stroke-width="1.7"/>
+
+          <!-- SCHALTER-ELEMENT: Kern-Fucose (rotes Dreieck) -->
+          <g class="anim-group" style="opacity:${fucOpacity};">
+            <line x1="186" y1="158" x2="186" y2="124" stroke="#dc2626" stroke-width="2.6"/>
+            <polygon class="snfg-clickable" data-sugar="Fuc" points="186,96 205,129 167,129" fill="#ED1C24" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+            <text x="186" y="88" text-anchor="middle" font-size="11.5" font-weight="800" fill="#dc2626">Kern-Fucose</text>
+            <!-- Sterische Blockade-Markierung -->
+            <path d="M 218,108 L 238,124 M 238,108 L 218,124" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+            <text x="275" y="102" font-size="11" font-weight="800" fill="#dc2626">Sterische Hinderung!</text>
+          </g>
+
+          <!-- Bewegliche NK-Zelle + FcγRIIIa Rezeptor -->
+          <g class="anim-group" style="transform: translateX(${nkShiftX}px);">
+            <!-- Rezeptor-Kopf -->
+            <path d="M 520,126 L 430,126 Q 406,126 406,170 Q 406,214 430,214 L 520,214 Z" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+            <text x="466" y="166" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065f46">FcγRIIIa</text>
+            <text x="466" y="184" text-anchor="middle" font-size="10.5" fill="#047857">Rezeptor</text>
+
+            <!-- NK-Zellkörper -->
+            <rect x="520" y="54" width="144" height="232" rx="26" fill="#ecfdf5" stroke="#059669" stroke-width="2.8"/>
+            <text x="592" y="158" text-anchor="middle" font-size="15" font-weight="900" fill="#065f46">NK-Zelle</text>
+            <text x="592" y="178" text-anchor="middle" font-size="11.5" fill="#047857">Natürliche</text>
+            <text x="592" y="194" text-anchor="middle" font-size="11.5" fill="#047857">Killerzelle</text>
+          </g>
+
+          <!-- Optimale H-Brücken wenn afucosyliert -->
+          <g class="anim-group" style="opacity:${modified ? 1 : 0};">
+            <line x1="330" y1="145" x2="352" y2="145" stroke="#059669" stroke-width="3" stroke-dasharray="4,3"/>
+            <line x1="330" y1="170" x2="352" y2="170" stroke="#059669" stroke-width="3" stroke-dasharray="4,3"/>
+            <line x1="330" y1="196" x2="352" y2="196" stroke="#059669" stroke-width="3" stroke-dasharray="4,3"/>
+            <rect x="242" y="58" width="218" height="28" rx="8" fill="#ecfdf5" stroke="#34d399"/>
+            <text x="351" y="77" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065f46">★ Enge Verzahnung &amp; H-Brücken (50×)</text>
+          </g>
+
+          <!-- Statusleiste unten -->
+          <rect x="22" y="294" width="636" height="28" rx="7" fill="${modified ? "#ecfdf5" : "#eff6ff"}" stroke="${modified ? "#6ee7b7" : "#bfdbfe"}"/>
+          <text x="340" y="313" text-anchor="middle" font-size="12" font-weight="800" fill="${modified ? "#065f46" : "#1e40af"}">
+            ${modified ? "Ohne Kern-Fucose: Rezeptor rückt eng heran → drastisch verstärkte Tumorzell-Zerstörung (ADCC)" : "Mit Kern-Fucose (Wildtyp): Räumliche Blockade bremst den Kontakt zur NK-Zelle (Affinität 1×)"}
+          </text>
+        </svg>`;
+      }
+
+      // Fall 3: SARS-CoV-2 Spike-Protein & Virale Tarnkappe
+      const shieldOpacity = modified ? 0.08 : 1;
+      const abShiftY = modified ? 68 : 0;
+
+      return `
+      <svg viewBox="0 0 680 330" role="img" aria-label="SARS-CoV-2 Spike Glykan-Schild Visualisierung">
+        <rect x="0" y="0" width="680" height="330" fill="#ffffff"/>
+
+        <!-- Virushülle unten -->
+        <path d="M 30,295 Q 340,255 650,295 L 650,330 L 30,330 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="2.5"/>
+        <text x="340" y="316" text-anchor="middle" font-size="12.5" font-weight="800" fill="#334155">Virushülle (SARS-CoV-2)</text>
+
+        <!-- Spike-Protein Trimer-Silhouette -->
+        <path d="M 318,278 L 318,225 L 250,175 Q 230,145 268,125 Q 340,104 412,125 Q 450,145 430,175 L 362,225 L 362,278 Z" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.6"/>
+        <text x="340" y="168" text-anchor="middle" font-size="14" font-weight="900" fill="#991b1b">Spike-Protein</text>
+        <text x="340" y="186" text-anchor="middle" font-size="11" fill="#b91c1c">(Virus-Epitope)</text>
+
+        <!-- Hervorgehobene freie Epitope (wenn ausgedünnt) -->
+        <g class="anim-group" style="opacity:${modified ? 1 : 0};">
+          <circle cx="272" cy="132" r="9" fill="#ef4444"/>
+          <circle cx="340" cy="116" r="9" fill="#ef4444"/>
+          <circle cx="408" cy="132" r="9" fill="#ef4444"/>
+        </g>
+
+        <!-- 2 dauerhafte Rest-Glykane (Stütz-Glykane) -->
+        <g>
+          <line x1="258" y1="184" x2="225" y2="196" stroke="#334155" stroke-width="2"/>
+          <rect class="snfg-clickable" data-sugar="GlcNAc" x="220" y="188" width="14" height="14" rx="2" fill="#0072BC" stroke="#0f172a" stroke-width="1.4"/>
+          <circle class="snfg-clickable" data-sugar="Man" cx="206" cy="202" r="8" fill="#00A651" stroke="#0f172a" stroke-width="1.4"/>
+
+          <line x1="422" y1="184" x2="455" y2="196" stroke="#334155" stroke-width="2"/>
+          <rect class="snfg-clickable" data-sugar="GlcNAc" x="446" y="188" width="14" height="14" rx="2" fill="#0072BC" stroke="#0f172a" stroke-width="1.4"/>
+          <circle class="snfg-clickable" data-sugar="Man" cx="474" cy="202" r="8" fill="#00A651" stroke="#0f172a" stroke-width="1.4"/>
+        </g>
+
+        <!-- Dichter Glykan-Schild (wird beim Ausdünnen fast unsichtbar) -->
+        <g class="anim-group" style="opacity:${shieldOpacity};">
+          <!-- Schutz-Halo -->
+          <ellipse cx="340" cy="145" rx="135" ry="62" fill="rgba(165, 67, 153, 0.08)" stroke="#a54399" stroke-width="1.5" stroke-dasharray="6,4"/>
+
+          <!-- Büschel links oben -->
+          <line x1="268" y1="126" x2="235" y2="96" stroke="#334155" stroke-width="2"/>
+          <rect class="snfg-clickable" data-sugar="GlcNAc" x="242" y="106" width="14" height="14" rx="2" fill="#0072BC" stroke="#0f172a" stroke-width="1.4"/>
+          <circle class="snfg-clickable" data-sugar="Man" cx="232" cy="96" r="9" fill="#00A651" stroke="#0f172a" stroke-width="1.4"/>
+          <circle class="snfg-clickable" data-sugar="Gal" cx="214" cy="84" r="8" fill="#FFD400" stroke="#0f172a" stroke-width="1.4"/>
+          <polygon class="snfg-clickable" data-sugar="Neu5Ac" points="236,68 246,78 236,88 226,78" fill="#A54399" stroke="#0f172a" stroke-width="1.4"/>
+
+          <!-- Büschel Mitte oben -->
+          <line x1="340" y1="114" x2="340" y2="74" stroke="#334155" stroke-width="2"/>
+          <rect class="snfg-clickable" data-sugar="GlcNAc" x="333" y="92" width="14" height="14" rx="2" fill="#0072BC" stroke="#0f172a" stroke-width="1.4"/>
+          <circle class="snfg-clickable" data-sugar="Man" cx="340" cy="76" r="9" fill="#00A651" stroke="#0f172a" stroke-width="1.4"/>
+          <circle class="snfg-clickable" data-sugar="Man" cx="322" cy="64" r="8" fill="#00A651" stroke="#0f172a" stroke-width="1.4"/>
+          <circle class="snfg-clickable" data-sugar="Man" cx="358" cy="64" r="8" fill="#00A651" stroke="#0f172a" stroke-width="1.4"/>
+
+          <!-- Büschel rechts oben -->
+          <line x1="412" y1="126" x2="445" y2="96" stroke="#334155" stroke-width="2"/>
+          <rect class="snfg-clickable" data-sugar="GlcNAc" x="424" y="106" width="14" height="14" rx="2" fill="#0072BC" stroke="#0f172a" stroke-width="1.4"/>
+          <circle class="snfg-clickable" data-sugar="Man" cx="448" cy="96" r="9" fill="#00A651" stroke="#0f172a" stroke-width="1.4"/>
+          <circle class="snfg-clickable" data-sugar="Gal" cx="466" cy="84" r="8" fill="#FFD400" stroke="#0f172a" stroke-width="1.4"/>
+          <polygon class="snfg-clickable" data-sugar="Fuc" points="458,112 468,128 448,128" fill="#ED1C24" stroke="#0f172a" stroke-width="1.4"/>
+          <polygon class="snfg-clickable" data-sugar="Neu5Ac" points="444,68 454,78 444,88 434,78" fill="#A54399" stroke="#0f172a" stroke-width="1.4"/>
+
+          <!-- Büschel Flanken -->
+          <circle class="snfg-clickable" data-sugar="Man" cx="222" cy="142" r="9" fill="#00A651" stroke="#0f172a" stroke-width="1.4"/>
+          <circle class="snfg-clickable" data-sugar="Gal" cx="204" cy="136" r="8" fill="#FFD400" stroke="#0f172a" stroke-width="1.4"/>
+          <circle class="snfg-clickable" data-sugar="Man" cx="458" cy="142" r="9" fill="#00A651" stroke="#0f172a" stroke-width="1.4"/>
+          <circle class="snfg-clickable" data-sugar="Gal" cx="476" cy="136" r="8" fill="#FFD400" stroke="#0f172a" stroke-width="1.4"/>
+        </g>
+
+        <!-- Neutralisierende Antikörper (Y-Formen) von oben -->
+        <g class="anim-group" style="transform: translateY(${abShiftY}px);">
+          <!-- Antikörper 1 links -->
+          <g transform="translate(262, 18)">
+            <path d="M 10,0 L 10,22 M 10,22 L -4,38 M 10,22 L 24,38" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round"/>
+          </g>
+          <!-- Antikörper 2 Mitte -->
+          <g transform="translate(330, 8)">
+            <path d="M 10,0 L 10,22 M 10,22 L -4,38 M 10,22 L 24,38" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round"/>
+          </g>
+          <!-- Antikörper 3 rechts -->
+          <g transform="translate(398, 18)">
+            <path d="M 10,0 L 10,22 M 10,22 L -4,38 M 10,22 L 24,38" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- Beschriftung Antikörper & Abprall-Hinweis -->
+        <text x="115" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e40af">Neutralisierende</text>
+        <text x="115" y="58" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e40af">Antikörper (Y)</text>
+
+        <g class="anim-group" style="opacity:${modified ? 0 : 1};">
+          <rect x="492" y="20" width="174" height="46" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+          <text x="579" y="39" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">🛡 Abgewiesen!</text>
+          <text x="579" y="55" text-anchor="middle" font-size="10.5" fill="#78350f">Zucker-Schild blockiert</text>
+        </g>
+
+        <g class="anim-group" style="opacity:${modified ? 1 : 0};">
+          <rect x="492" y="20" width="174" height="46" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+          <text x="579" y="39" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065f46">✓ Gebunden!</text>
+          <text x="579" y="55" text-anchor="middle" font-size="10.5" fill="#047857">Epitope frei zugänglich</text>
+        </g>
+      </svg>`;
+    }
+
+    function renderLabCase() {
+      const c = GLYKO_DATA.switchCases[state.activeCaseId];
+      const mod = state.switchModified;
+      const view = mod ? c.on : c.off;
+
+      // Schalter-Leiste aktualisieren
+      const switchBar = document.getElementById("switchBar");
+      switchBar.classList.toggle("modified", mod);
+      document.getElementById("switchTitle").textContent = c.switchLabel;
+      document.getElementById("switchSubtitle").textContent = c.switchSub;
+      document.getElementById("switchStateText").textContent = mod ? c.stateOnLabel : c.stateOffLabel;
+
+      // SVG rendern und Klick-Handler auf SNFG-Elemente setzen
+      const stage = document.getElementById("labSvgStage");
+      stage.innerHTML = buildLabSvg(c.id, mod);
+
+      stage.querySelectorAll(".snfg-clickable").forEach(el => {
+        el.addEventListener("click", () => {
+          const sugarId = el.getAttribute("data-sugar");
+          const note = c.sugarNotes[sugarId] || "Wichtiger Monosaccharid-Baustein dieses Glykans.";
+          document.getElementById("labSugarInfo").innerHTML = `
+            ${snfgIconSVG(sugarId, 28)}
+            <span><strong>${sugarId}:</strong> ${note}</span>
+          `;
+        });
+      });
+
+      // Info-Zeile zurücksetzen bei Fallwechsel
+      document.getElementById("labSugarInfo").innerHTML =
+        `<span>ℹ️ Klicke auf ein farbiges Zuckersymbol in der Grafik oben, um seine chemische Rolle in diesem Fall anzuzeigen.</span>`;
+
+      // Metrik & Erklärung
+      document.getElementById("metricLabel").textContent = view.metricLabel;
+      document.getElementById("metricValue").textContent = view.metricValue;
+      document.getElementById("metricValue").style.color = view.barColor;
+      document.getElementById("metricUnit").textContent = view.metricUnit;
+
+      const fill = document.getElementById("metricBarFill");
+      fill.style.width = view.barPct + "%";
+      fill.style.backgroundColor = view.barColor;
+
+      const pill = document.getElementById("metricStatusPill");
+      pill.textContent = view.statusText;
+      pill.setAttribute("style", view.statusStyle);
+
+      document.getElementById("labBasisExplanation").textContent = view.explain;
+      document.getElementById("labDeepBox").innerHTML = c.deepHtml;
+    }
+
+    /* ========================================================================
+       8. MODUL 4: BIOTECH-DIAGNOSE (TRANSFER & KOMPETENZCHECK)
+       ======================================================================== */
+    function buildIefGelSVG() {
+      return `
+      <div class="svg-stage" style="margin:12px 0;">
+        <svg viewBox="0 0 620 175" role="img" aria-label="Schematisches IEF-Gel mit EPO-Proben A und B">
+          <rect x="0" y="0" width="620" height="175" fill="#ffffff"/>
+          <!-- pH-Skala oben -->
+          <defs>
+            <linearGradient id="phGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#fee2e2"/>
+              <stop offset="50%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#dbeafe"/>
+            </linearGradient>
+          </defs>
+          <rect x="95" y="34" width="490" height="106" rx="8" fill="url(#phGrad)" stroke="#94a3b8" stroke-width="1.8"/>
+
+          <!-- Pole & pH-Labels -->
+          <text x="102" y="24" font-size="12" font-weight="800" fill="#dc2626">⊕ Anode (Pluspol · sauer, pH 3)</text>
+          <text x="582" y="24" text-anchor="end" font-size="12" font-weight="800" fill="#1d4ed8">Kathode (Minuspol · pH 6) ⊖</text>
+
+          <!-- pH-Skalenstriche unten -->
+          <text x="120" y="158" text-anchor="middle" font-size="11" fill="#475569" font-weight="700">pH 3,0</text>
+          <text x="260" y="158" text-anchor="middle" font-size="11" fill="#475569" font-weight="700">pH 4,0</text>
+          <text x="410" y="158" text-anchor="middle" font-size="11" fill="#475569" font-weight="700">pH 5,0</text>
+          <text x="555" y="158" text-anchor="middle" font-size="11" fill="#475569" font-weight="700">pH 6,0</text>
+
+          <!-- Trennlinie zwischen Spur A und B -->
+          <line x1="95" y1="87" x2="585" y2="87" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+          <!-- Spur A: Banden weit links (stark sauer = viele Sialinsäuren) -->
+          <text x="16" y="66" font-size="13" font-weight="800" fill="#0f172a">Probe A</text>
+          <rect x="135" y="48" width="9" height="28" rx="2" fill="#4c1d95"/>
+          <rect x="158" y="48" width="11" height="28" rx="2" fill="#5b21b6"/>
+          <rect x="184" y="48" width="12" height="28" rx="2" fill="#6d28d9"/>
+          <rect x="212" y="48" width="9" height="28" rx="2" fill="#7c3aed"/>
+
+          <!-- Spur B: Banden weiter rechts (weniger sauer = weniger Sialinsäuren) -->
+          <text x="16" y="119" font-size="13" font-weight="800" fill="#0f172a">Probe B</text>
+          <rect x="355" y="100" width="9" height="28" rx="2" fill="#0369a1"/>
+          <rect x="382" y="100" width="12" height="28" rx="2" fill="#0284c7"/>
+          <rect x="412" y="100" width="11" height="28" rx="2" fill="#0ea5e9"/>
+          <rect x="440" y="100" width="8" height="28" rx="2" fill="#38bdf8"/>
+        </svg>
+      </div>`;
+    }
+
+    function renderDiagnosisCases() {
+      const list = document.getElementById("diagnosisList");
+      list.innerHTML = GLYKO_DATA.diagnosisCases.map(c => {
+        const selectedIdx = state.diagSelected[c.id];
+        const isSolvedOk = state.diagSolved[c.id] === true;
+        const hintStep = state.diagHintStep[c.id] || 0;
+
+        let feedbackHtml = "";
+        if (selectedIdx !== undefined) {
+          const chosen = c.options[selectedIdx];
+          feedbackHtml = `
+            <div class="feedback-box ${chosen.correct ? "ok" : "err"}" style="margin-top:10px;">
+              <strong>${chosen.correct ? "✓ Richtig!" : "✗ Noch nicht ganz:"}</strong> ${chosen.feedback}
+            </div>
+          `;
+        }
+
+        let hintsHtml = "";
+        if (hintStep >= 1) {
+          hintsHtml += `<div class="hint-box">💡 ${c.hints[0]}</div>`;
+        }
+        if (hintStep >= 2) {
+          hintsHtml += `<div class="hint-box">🔬 ${c.hints[1]}</div>`;
+        }
+
+        return `
+        <article class="diagnosis-card ${isSolvedOk ? "solved-ok" : ""}">
+          <span class="diag-case-badge">${c.badge}</span>
+          <h3 style="margin:0 0 8px; font-size:1.12rem;">${c.title}</h3>
+          <p style="margin:0 0 10px; color:var(--text-main);">${c.scenario}</p>
+
+          ${c.hasGelSvg ? buildIefGelSVG() : ""}
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            ${hintStep < c.hints.length ? `
+              <button type="button" class="btn-secondary" data-hint-case="${c.id}">
+                💡 ${hintStep === 0 ? "Tipp 1 anzeigen" : "Tipp 2 (konkreter Hinweis)"}
+              </button>
+            ` : `<span style="font-size:0.82rem; color:var(--text-light);">Alle Tipps eingeblendet</span>`}
+          </div>
+
+          ${hintsHtml}
+
+          <div class="diag-options">
+            ${c.options.map((opt, idx) => {
+              let cls = "";
+              if (selectedIdx === idx) {
+                cls = opt.correct ? "opt-correct" : "opt-wrong";
+              }
+              return `
+                <button type="button" class="diag-opt-btn ${cls}" data-diag-id="${c.id}" data-opt-idx="${idx}">
+                  <span class="opt-letter">${opt.letter}</span>
+                  <span>${opt.text}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          ${feedbackHtml}
+
+          ${isSolvedOk ? `
+            <div class="deep-box">
+              <div class="deep-label">Vertiefung · Laborpraxis</div>
+              <div>${c.deepNote}</div>
+            </div>
+          ` : ""}
+        </article>
+        `;
+      }).join("");
+
+      // Event-Listener binden
+      list.querySelectorAll("[data-hint-case]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.hintCase;
+          state.diagHintStep[id] = (state.diagHintStep[id] || 0) + 1;
+          renderDiagnosisCases();
+        });
+      });
+
+      list.querySelectorAll(".diag-opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.diagId;
+          const idx = Number(btn.dataset.optIdx);
+          const caseObj = GLYKO_DATA.diagnosisCases.find(x => x.id === id);
+          state.diagSelected[id] = idx;
+          if (caseObj.options[idx].correct) {
+            state.diagSolved[id] = true;
+          }
+          renderDiagnosisCases();
+          updateQuizScore();
+          updateProgress();
+        });
+      });
+    }
+
+    function updateQuizScore() {
+      const total = GLYKO_DATA.diagnosisCases.length;
+      const solved = Object.values(state.diagSolved).filter(Boolean).length;
+      document.getElementById("quizScoreText").textContent = `${solved} / ${total} gelöst`;
+
+      const summaryCard = document.getElementById("quizSummaryCard");
+      if (solved === total) {
+        summaryCard.style.display = "block";
+        document.getElementById("quizSummaryTitle").textContent = "🎉 Starke Leistung – alle 3 Biotech-Fälle gelöst!";
+        document.getElementById("quizSummaryBody").textContent =
+          "Du verbindest jetzt Strukturchemie (funktionelle Gruppen, Ladung, sterische Hinderung) sicher mit moderner Medizin und Biotechnologie. Schalte oben gern noch auf „Vertiefung (WPG / Matura)“, um weiterführende Details und 3D-PDB-Strukturen zu entdecken!";
+      } else {
+        summaryCard.style.display = "none";
+      }
+    }
+
+    /* ========================================================================
+       9. FORTSCHRITTSANZEIGE & MODUL-NAVIGATION
+       ======================================================================== */
+    function updateProgress() {
+      const mod1Done = state.exploredSugars.size >= 3 &&
+        (state.foundSequons.intro.size > 0 || state.foundSequons.igg.size > 0 || state.foundSequons.epo.size > 0);
+      const mod2Done = state.aboVisited.size >= 2 || state.transfusionTested;
+      const mod3Done = state.casesToggled.size >= 2;
+      const mod4Done = Object.values(state.diagSolved).filter(Boolean).length === GLYKO_DATA.diagnosisCases.length;
+
+      const flags = { mod1: mod1Done, mod2: mod2Done, mod3: mod3Done, mod4: mod4Done };
+      let count = 0;
+      Object.entries(flags).forEach(([k, done]) => {
+        const tab = document.getElementById(`tab-${k}`);
+        if (tab) tab.classList.toggle("done", done);
+        if (done) count++;
+      });
+
+      document.getElementById("progressFill").style.width = `${(count / 4) * 100}%`;
+      document.getElementById("progressLabel").textContent = `${count} / 4 Module erkundet`;
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      document.querySelectorAll(".module-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `panel-${tabId}`);
+      });
+    }
+
+    /* ========================================================================
+       10. GLOSSAR & QUELLEN MODAL
+       ======================================================================== */
+    function renderGlossary(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const items = GLYKO_DATA.glossary.filter(item =>
+        item.term.toLowerCase().includes(q) || item.def.toLowerCase().includes(q)
+      );
+      const container = document.getElementById("glossaryList");
+      if (items.length === 0) {
+        container.innerHTML = `<p style="color:var(--text-muted);">Kein passender Eintrag für „${filter}“ gefunden.</p>`;
+        return;
+      }
+      container.innerHTML = items.map(item => `
+        <div class="glossary-item">
+          <div class="glossary-term">${item.term}</div>
+          <div>${item.def}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderSources() {
+      document.getElementById("sourcesList").innerHTML = GLYKO_DATA.sources.map(s => `
+        <div class="source-card">
+          <div class="source-cat">${s.category}</div>
+          <div style="font-weight:800; margin-bottom:3px;">
+            <a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.title} ↗</a>
+          </div>
+          <div style="font-size:0.88rem; color:var(--text-muted);">${s.desc}</div>
+        </div>
+      `).join("");
+    }
+
+    /* ========================================================================
+       11. INITIALISIERUNG & EVENT-WIRING
+       ======================================================================== */
+    function setLevelMode(level) {
+      state.level = level;
+      document.body.classList.toggle("mode-deep", level === "deep");
+      document.getElementById("btnLevelBasis").classList.toggle("active", level === "basis");
+      document.getElementById("btnLevelDeep").classList.toggle("active", level === "deep");
+
+      const status = document.getElementById("modeStatusText");
+      if (level === "deep") {
+        status.innerHTML = `
+          <span class="pill pill-deep">Modus: Vertiefung (WPG / Matura)</span>
+          <span>Zusatzboxen aktiv: Bindungstypen (α/β), pK<sub>a</sub>-Werte, Enzymnamen (OST, FUT8), IEF-Analytik &amp; PDB-Strukturen.</span>
+        `;
+      } else {
+        status.innerHTML = `
+          <span class="pill pill-basis">Modus: Basis</span>
+          <span>Fokus auf verständliche Kernkonzepte &amp; Alltagsanalogien. Für WPG/Matura oben auf „Vertiefung“ schalten.</span>
+        `;
+      }
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.classList.add("open");
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.classList.remove("open");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      try {
+        // Initiales Rendering aller Komponenten
+        renderAllHelpBoxes();
+        renderSnfgGallery();
+        renderSugarDetail();
+        renderSequonTabs();
+        renderPeptideStrip();
+
+        renderAboVisual();
+        renderAboC2Comparison();
+        updateTransfusionCheck();
+
+        renderCaseSelector();
+        renderLabCase();
+
+        renderDiagnosisCases();
+        updateQuizScore();
+
+        renderGlossary();
+        renderSources();
+        updateProgress();
+
+        // Globale Niveau-Buttons
+        document.getElementById("btnLevelBasis").addEventListener("click", () => setLevelMode("basis"));
+        document.getElementById("btnLevelDeep").addEventListener("click", () => setLevelMode("deep"));
+
+        // Modul-Tabs
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
+
+        // Modul 1B Sequon Tipp & Reset
+        document.getElementById("btnSeqHint").addEventListener("click", () => {
+          const seqObj = GLYKO_DATA.sequons.find(s => s.id === state.activeSeqId);
+          setSeqFeedback(`<strong>💡 Tipp:</strong> ${seqObj.hint}`, "warn");
+        });
+
+        document.getElementById("btnSeqReset").addEventListener("click", () => {
+          state.foundSequons[state.activeSeqId].clear();
+          renderPeptideStrip();
+          setSeqFeedback("Sequenz zurückgesetzt. Klicke auf eine Aminosäure-Kachel, um das N-Glykan-Motiv zu prüfen.", "");
+          updateProgress();
+        });
+
+        // Modul 2 AB0-Buttons & Enzym-Checkboxen
+        document.querySelectorAll("#aboPhenotypeBtns .abo-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.aboPhenotype = btn.dataset.abo;
+            state.aboVisited.add(state.aboPhenotype);
+            renderAboVisual();
+            updateProgress();
+          });
+        });
+
+        function syncFromEnzymes() {
+          const hasA = document.getElementById("chkEnzymeA").checked;
+          const hasB = document.getElementById("chkEnzymeB").checked;
+          state.aboPhenotype = (hasA && hasB) ? "AB" : hasA ? "A" : hasB ? "B" : "0";
+          state.aboVisited.add(state.aboPhenotype);
+          renderAboVisual();
+          updateProgress();
+        }
+        document.getElementById("chkEnzymeA").addEventListener("change", syncFromEnzymes);
+        document.getElementById("chkEnzymeB").addEventListener("change", syncFromEnzymes);
+
+        // Modul 2 Transfusions-Prüffeld
+        document.getElementById("selDonor").addEventListener("change", () => {
+          state.transfusionTested = true;
+          updateTransfusionCheck();
+          updateProgress();
+        });
+        document.getElementById("selRecipient").addEventListener("change", () => {
+          state.transfusionTested = true;
+          updateTransfusionCheck();
+          updateProgress();
+        });
+
+        // Modul 3 Glyko-Schalter
+        document.getElementById("glykoSwitchInput").addEventListener("change", (e) => {
+          state.switchModified = e.target.checked;
+          state.casesToggled.add(state.activeCaseId);
+          renderCaseSelector();
+          renderLabCase();
+          updateProgress();
+        });
+
+        // Modul 4 Reset
+        document.getElementById("btnResetQuiz").addEventListener("click", () => {
+          state.diagSolved = {};
+          state.diagSelected = {};
+          state.diagHintStep = { diag1: 0, diag2: 0, diag3: 0 };
+          renderDiagnosisCases();
+          updateQuizScore();
+          updateProgress();
+        });
+
+        // Modals öffnen & schließen
+        document.getElementById("btnOpenDidaktik").addEventListener("click", () => openModal("modalDidaktik"));
+        document.getElementById("btnOpenGlossary").addEventListener("click", () => openModal("modalGlossary"));
+
+        document.querySelectorAll("[data-close-modal]").forEach(btn => {
+          btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+        });
+
+        document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+          backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop) backdrop.classList.remove("open");
+          });
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+          }
+        });
+
+        // Glossar/Quellen Modal-Tabs & Suche
+        document.querySelectorAll(".modal-tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const target = btn.dataset.mtab;
+            document.querySelectorAll(".modal-tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+            document.getElementById("mtab-glossary").style.display = target === "glossary" ? "block" : "none";
+            document.getElementById("mtab-sources").style.display = target === "sources" ? "block" : "none";
+          });
+        });
+
+        document.getElementById("glossarySearch").addEventListener("input", (e) => {
+          renderGlossary(e.target.value);
+        });
+
+      } catch (err) {
+        console.error("Initialisierungsfehler in GLYKO-LAB:", err);
+      }
+    });
+  </script>
+</body>
+</html>
